@@ -5,8 +5,6 @@ import {
   BadgeCheck,
   CreditCard,
   Lock,
-  ShieldCheck,
-  Sparkles,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Badge from '../components/common/Badge'
@@ -228,7 +226,7 @@ const StudentRoomPayment = () => {
       setShowSuccessModal(true)
       toast.success(
         response.message
-        || 'Payment request submitted. Booking and payment both require admin approval.'
+        || 'Request sent. The office will confirm your booking soon.'
       )
       startRedirectCountdown()
     } catch (error) {
@@ -240,96 +238,94 @@ const StudentRoomPayment = () => {
   }
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      <section className="rounded-lg bg-primary-dark p-6 text-white dark:bg-stone-900 lg:p-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-sm text-white/70">Student Checkout</p>
-            <h1 className="mt-3 text-3xl font-bold lg:text-4xl">Secure Room Booking Payment</h1>
-            <p className="mt-3 text-sm text-white/85 lg:text-base">
-              Complete your payment to submit a room booking request for admin approval.
-            </p>
-          </div>
+    <div className="mx-auto max-w-5xl space-y-6 animate-fadeIn">
+      <Link
+        to="/rooms"
+        className="inline-flex items-center gap-1.5 text-sm text-stone-500 transition hover:text-ink dark:text-stone-400 dark:hover:text-white"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to rooms
+      </Link>
 
-          <Link
-            to="/rooms"
-            className="inline-flex items-center gap-2 self-start rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-stone-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Rooms
-          </Link>
-        </div>
-      </section>
+      <div>
+        <h2 className="font-serif text-3xl font-medium text-ink dark:text-stone-50">Book and pay</h2>
+        <p className="mt-1 text-stone-600 dark:text-stone-400">
+          Pay the first month to send your booking request. The office confirms it within a working day.
+        </p>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.05fr,0.95fr]">
-        <Card title="Selected Room" subtitle="This room request will stay pending until an admin approves it" className="">
+      <div className="grid gap-6 lg:grid-cols-[0.9fr,1.1fr]">
+        <section className="h-fit rounded-lg border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
           {loadingRoom ? (
-            <div className="space-y-4">
-              <div className="h-52 rounded-lg bg-stone-200 dark:bg-stone-700" />
-              <div className="h-5 w-40 rounded bg-stone-200 dark:bg-stone-700" />
-              <div className="h-4 w-64 rounded bg-stone-200 dark:bg-stone-700" />
+            <div className="animate-pulse space-y-4 p-5">
+              <div className="h-44 rounded-md bg-stone-200 dark:bg-stone-800" />
+              <div className="h-5 w-40 rounded bg-stone-200 dark:bg-stone-800" />
+              <div className="h-4 w-64 rounded bg-stone-200 dark:bg-stone-800" />
             </div>
           ) : roomError ? (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
-              {roomError}
-            </div>
+            <div className="p-5 text-sm text-red-700 dark:text-red-300">{roomError}</div>
           ) : room ? (
-            <div className="space-y-4">
-              <div className="overflow-hidden rounded-lg border border-stone-100 dark:border-stone-700">
-                <img
-                  src={room.image}
-                  alt={room.title}
-                  onError={handleRoomImageError}
-                  className="h-56 w-full object-cover"
-                />
-              </div>
+            <>
+              <img
+                src={room.image}
+                alt={room.title}
+                onError={handleRoomImageError}
+                className="h-48 w-full rounded-t-lg object-cover"
+              />
+              <div className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-lg font-semibold text-ink dark:text-stone-100">{room.title}</h3>
+                    <p className="text-sm text-stone-500 dark:text-stone-400">{room.capacity}</p>
+                  </div>
+                  <Badge variant={room.is_available ? 'success' : 'danger'}>
+                    {room.availability_status || (room.is_available ? 'Available' : 'Unavailable')}
+                  </Badge>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-400">{room.description}</p>
 
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-xl font-bold text-stone-900 dark:text-white">{room.title}</h3>
-                <Badge variant={room.is_available ? 'success' : 'danger'}>
-                  {room.availability_status || (room.is_available ? 'Available' : 'Unavailable')}
-                </Badge>
+                <dl className="mt-5 space-y-2 border-t border-stone-200 pt-4 text-sm dark:border-stone-800">
+                  <div className="flex justify-between">
+                    <dt className="text-stone-500 dark:text-stone-400">First month</dt>
+                    <dd className="tabular-nums text-ink dark:text-stone-100">{formatCurrency(payableAmount)}</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-semibold dark:border-stone-800">
+                    <dt className="text-ink dark:text-stone-100">Due today</dt>
+                    <dd className="tabular-nums text-ink dark:text-stone-100">{formatCurrency(payableAmount)}</dd>
+                  </div>
+                </dl>
               </div>
-
-              <p className="text-sm text-stone-500 dark:text-stone-400">{room.capacity}</p>
-              <p className="text-sm leading-6 text-stone-600 dark:text-stone-300">{room.description}</p>
-
-              <div className="rounded-lg border border-sky-100 bg-sky-50 p-4 dark:border-sky-900/30 dark:bg-sky-950/20">
-                <p className="text-xs text-sky-700 dark:text-sky-300">Payable Amount</p>
-                <p className="mt-2 text-3xl font-bold text-sky-900 dark:text-sky-100">
-                  {formatCurrency(payableAmount)}
-                </p>
-                <p className="mt-1 text-xs text-sky-700/80 dark:text-sky-300/80">
-                  First payment is recorded immediately and reviewed with your booking request.
-                </p>
-              </div>
-            </div>
+            </>
           ) : null}
-        </Card>
+        </section>
 
-        <Card title="Card Payment" subtitle="Use your card credentials to submit this booking request" className="">
+        <Card title="Card details">
           <form className="space-y-4" onSubmit={handlePayNow}>
             <Input
-              label="Cardholder Name"
+              label="Name on card"
               name="cardholderName"
-              placeholder="Name on card"
+              placeholder="As printed on the card"
               value={formData.cardholderName}
               onChange={(event) => handleFieldChange('cardholderName', event.target.value)}
               error={errors.cardholderName}
-              icon={<ShieldCheck className="h-5 w-5 text-stone-400" />}
             />
 
-            <Input
-              label="Card Number"
-              name="cardNumber"
-              placeholder="1234 5678 9012 3456"
-              value={formData.cardNumber}
-              onChange={(event) => handleFieldChange('cardNumber', formatCardNumber(event.target.value))}
-              error={errors.cardNumber}
-              icon={<CreditCard className="h-5 w-5 text-stone-400" />}
-            />
+            <div>
+              <Input
+                label="Card number"
+                name="cardNumber"
+                placeholder="1234 5678 9012 3456"
+                value={formData.cardNumber}
+                onChange={(event) => handleFieldChange('cardNumber', formatCardNumber(event.target.value))}
+                error={errors.cardNumber}
+                icon={<CreditCard className="h-5 w-5 text-stone-400" />}
+              />
+              {cardBrand && cardBrand !== 'Card' ? (
+                <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">{cardBrand}</p>
+              ) : null}
+            </div>
 
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-3 gap-4">
               <Input
                 label="Expiry"
                 name="expiry"
@@ -351,22 +347,11 @@ const StudentRoomPayment = () => {
                 label="PIN"
                 name="pin"
                 type="password"
-                placeholder="4-digit"
+                placeholder="4 digits"
                 value={formData.pin}
                 onChange={(event) => handleFieldChange('pin', getDigitsOnly(event.target.value).slice(0, 4))}
                 error={errors.pin}
               />
-            </div>
-
-            <div className="rounded-lg border border-stone-100 bg-stone-50 p-4 dark:border-stone-700 dark:bg-stone-900/50">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-stone-600 dark:text-stone-300">Detected card type</p>
-                <Badge variant="info">{cardBrand}</Badge>
-              </div>
-              <div className="mt-3 flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-                <Lock className="h-3.5 w-3.5" />
-                Encrypted mock checkout for frontend payment flow testing
-              </div>
             </div>
 
             <Button
@@ -376,59 +361,42 @@ const StudentRoomPayment = () => {
               disabled={loadingRoom || !room || !room.is_available}
               className="w-full"
             >
-              <Sparkles className="mr-2 h-4 w-4" />
-              Pay {formatCurrency(payableAmount)} & Submit Request
+              Pay {formatCurrency(payableAmount)}
             </Button>
+
+            <p className="flex items-center justify-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+              <Lock className="h-3.5 w-3.5" />
+              Demo checkout — no real card is charged.
+            </p>
           </form>
         </Card>
       </div>
 
       {showSuccessModal && successPayload ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/75 px-4">
-          <div className="w-full max-w-2xl rounded-lg border border-emerald-400/30 bg-white p-6 shadow-2xl dark:bg-stone-900">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                <BadgeCheck className="h-7 w-7" />
-              </div>
-              <div>
-                <p className="text-xs text-emerald-600 dark:text-emerald-300">Booking Complete</p>
-                <h3 className="text-2xl font-bold text-stone-900 dark:text-white">Request Submitted</h3>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-lg border border-stone-200 p-4 dark:border-stone-700">
-              <p className="text-sm text-stone-500 dark:text-stone-400">Requested Room</p>
-              <p className="mt-2 text-xl font-semibold text-stone-900 dark:text-white">
-                {successPayload.room?.requested?.title || 'Selected room'}{' '}
-                <span className="text-sm font-medium text-stone-500 dark:text-stone-400">
-                  ({successPayload.bookingStatus || 'Pending'})
-                </span>
-              </p>
-              <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">
-                Payment recorded: {formatCurrency(successPayload.payment?.amount)} - {successPayload.paymentMethod || 'Card payment'}
-              </p>
-              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                Final completion is shown after both booking and payment are approved by admin.
-              </p>
-            </div>
-
-            <p className="mt-4 text-sm text-stone-600 dark:text-stone-300">
-              Redirecting to your dashboard in {redirectCountdown} second{redirectCountdown === 1 ? '' : 's'}.
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/50 px-4">
+          <div className="w-full max-w-md rounded-lg border border-stone-200 bg-white p-6 shadow-2xl dark:border-stone-700 dark:bg-stone-900">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <BadgeCheck className="h-6 w-6" />
+            </span>
+            <h3 className="mt-4 font-serif text-2xl font-medium text-ink dark:text-stone-50">Request sent</h3>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+              We’ve recorded {formatCurrency(successPayload.payment?.amount)} for{' '}
+              <span className="font-medium text-ink dark:text-stone-100">
+                {successPayload.room?.requested?.title || 'your room'}
+              </span>
+              . You’ll see it as confirmed once the office approves the booking and the payment.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button
-                type="button"
-                onClick={() => navigate('/student', { replace: true })}
-              >
-                Open Dashboard
+            <p className="mt-4 text-xs text-stone-500 dark:text-stone-400">
+              Taking you to your dashboard in {redirectCountdown}s…
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button type="button" onClick={() => navigate('/student', { replace: true })}>
+                Go to dashboard
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate('/rooms', { replace: true })}
-              >
-                Browse Rooms
+              <Button type="button" variant="ghost" onClick={() => navigate('/rooms', { replace: true })}>
+                Browse rooms
               </Button>
             </div>
           </div>

@@ -4,66 +4,78 @@ import { roomsService, studentsService } from '../services/adminService'
 import { formatCurrency, formatDateTime } from '../utils/helpers'
 
 const columns = [
-  { header: 'Student ID', key: 'student_id', sortable: true },
-  { header: 'Name', key: 'name', sortable: true },
   {
-    header: 'Email',
-    key: 'email',
+    header: 'Student',
+    key: 'name',
     sortable: true,
-    render: (row) => row.email || '-'
-  },
-  {
-    header: 'Phone',
-    key: 'phone_number',
-    sortable: true,
-    render: (row) => row.phone_number || '-'
+    render: (row) => (
+      <div className="min-w-[12rem]">
+        <p className="font-medium text-ink dark:text-stone-100">{row.name}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          {row.email || 'No email'} · #{row.student_id}
+        </p>
+      </div>
+    ),
   },
   {
     header: 'Room',
-    key: 'room_id',
+    key: 'room_number',
     sortable: true,
-    render: (row) => row.room_number ? `Room ${row.room_number}` : row.room_id ? `Room ${row.room_id}` : 'Unassigned'
+    render: (row) => (
+      <div className="min-w-[8rem]">
+        <p className="text-ink dark:text-stone-100">
+          {row.room_number ? `Room ${row.room_number}` : row.room_id ? `Room ${row.room_id}` : 'Unassigned'}
+        </p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          {[row.block_name, row.room_type].filter(Boolean).join(' · ') || '—'}
+        </p>
+      </div>
+    ),
   },
   {
-    header: 'Block',
-    key: 'block_name',
-    sortable: true,
-    render: (row) => row.block_name || '-'
+    header: 'Contact',
+    key: 'phone_number',
+    render: (row) => (
+      <div className="min-w-[9rem]">
+        <p>{row.phone_number || '—'}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          Guardian: {row.guardian_contact || '—'}
+        </p>
+      </div>
+    ),
   },
   {
-    header: 'Room Type',
-    key: 'room_type',
-    sortable: true,
-    render: (row) => row.room_type || '-'
-  },
-  { header: 'Guardian Contact', key: 'guardian_contact' },
-  {
-    header: 'Payments',
+    header: 'Paid',
     key: 'total_paid',
     sortable: true,
-    render: (row) => `${formatCurrency(row.total_paid)} (${Number(row.payment_records || 0)})`
+    render: (row) => (
+      <div>
+        <p className="font-medium text-ink dark:text-stone-100">{formatCurrency(row.total_paid)}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          {Number(row.payment_records || 0)} payment{Number(row.payment_records) === 1 ? '' : 's'}
+        </p>
+      </div>
+    ),
   },
   {
-    header: 'Created',
-    key: 'created_at',
-    sortable: true,
-    render: (row) => formatDateTime(row.created_at)
-  },
-  {
-    header: 'Last Login',
+    header: 'Last seen',
     key: 'last_login',
     sortable: true,
-    render: (row) => row.last_login ? formatDateTime(row.last_login) : 'Never'
+    render: (row) => (
+      <span className="whitespace-nowrap text-stone-600 dark:text-stone-400">
+        {row.last_login ? formatDateTime(row.last_login) : 'Never'}
+      </span>
+    ),
   },
   {
     header: 'Status',
     key: 'status',
     render: (row) => (
       <Badge variant={row.status === 'Active' ? 'success' : 'warning'}>
-        {row.status}
+        {row.status || 'Pending'}
       </Badge>
-    )
-  }
+    ),
+  },
 ]
 
 const fields = [
@@ -107,10 +119,10 @@ const fields = [
 ]
 
 const summaryItems = (rows) => [
-  { label: 'Total Students', value: rows.length, tone: 'blue' },
-  { label: 'Rooms Used', value: new Set(rows.map((row) => row.room_id)).size, tone: 'amber' },
-  { label: 'Guardian Records', value: rows.filter((row) => row.guardian_contact).length, tone: 'emerald' },
-  { label: 'Total Paid', value: formatCurrency(rows.reduce((sum, row) => sum + Number(row.total_paid || 0), 0)), tone: 'violet' },
+  { label: 'Students', value: rows.length, tone: 'blue' },
+  { label: 'Rooms in use', value: new Set(rows.map((row) => row.room_id)).size, tone: 'amber' },
+  { label: 'With guardian info', value: rows.filter((row) => row.guardian_contact).length, tone: 'emerald' },
+  { label: 'Collected', value: formatCurrency(rows.reduce((sum, row) => sum + Number(row.total_paid || 0), 0)), tone: 'violet' },
 ]
 
 const loadDependencies = async () => {
@@ -158,7 +170,7 @@ const Students = () => (
     createLabel="Add Student"
     createTitle="Add Student"
     editTitle="Edit Student"
-    searchPlaceholder="Search students by ID, name, email, phone, room, block, or payment..."
+    searchPlaceholder="Search by name, email, phone or room"
     emptyMessage="No students yet."
     getDeleteMessage={(row) => `Delete ${row.name}? Related booking, payment, leave, and roommate records for this student will also be removed.`}
   />

@@ -1,66 +1,73 @@
 import { useEffect, useState } from 'react'
-import { Shield, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Badge from '../components/common/Badge'
-import Button from '../components/common/Button'
-import Card from '../components/common/Card'
 import Table from '../components/common/Table'
+import { ErrorNotice, PageHeader, StatStrip } from '../components/admin/PageParts'
 import { adminsService } from '../services/adminService'
 import { getApiErrorMessage } from '../services/api'
 import { formatDateTime } from '../utils/helpers'
 
 const columns = (deletingId, onDelete) => [
-  { header: 'Admin ID', key: 'id', sortable: true },
-  { header: 'Name', key: 'name', sortable: true },
-  { header: 'Email', key: 'email', sortable: true },
+  {
+    header: 'Admin',
+    key: 'name',
+    sortable: true,
+    render: (row) => (
+      <div className="flex min-w-[14rem] items-center gap-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-200 text-sm font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+          {String(row.name || row.email || '?').charAt(0).toUpperCase()}
+        </span>
+        <div>
+          <p className="font-medium text-ink dark:text-stone-100">{row.name || 'No name'}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{row.email}</p>
+        </div>
+      </div>
+    ),
+  },
   {
     header: 'Role',
     key: 'role',
     sortable: true,
+    render: (row) => <Badge>{row.role}</Badge>,
+  },
+  {
+    header: 'Last seen',
+    key: 'lastLogin',
+    sortable: true,
     render: (row) => (
-      <Badge variant="info">
-        {row.role}
-      </Badge>
+      <span className="whitespace-nowrap text-stone-600 dark:text-stone-400">
+        {row.lastLogin ? formatDateTime(row.lastLogin) : 'Never'}
+      </span>
     ),
   },
   {
-    header: 'Last Login',
-    key: 'lastLogin',
-    render: (row) => formatDateTime(row.lastLogin),
-  },
-  {
-    header: 'Created At',
+    header: 'Joined',
     key: 'createdAt',
     sortable: true,
-    render: (row) => formatDateTime(row.createdAt),
+    render: (row) => <span className="whitespace-nowrap text-stone-600 dark:text-stone-400">{formatDateTime(row.createdAt)}</span>,
   },
   {
-    header: 'Actions',
+    header: '',
     key: 'actions',
     render: (row) => (
-      <Button
+      <button
         type="button"
-        size="sm"
-        variant="danger"
-        loading={deletingId === row.id}
+        disabled={deletingId === row.id}
         onClick={() => onDelete(row)}
+        className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-stone-500 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50 dark:text-stone-400 dark:hover:bg-red-950/30 dark:hover:text-red-400"
       >
-        <Trash2 className="mr-1.5 h-4 w-4" />
+        <Trash2 className="h-3.5 w-3.5" />
         Remove
-      </Button>
+      </button>
     ),
   },
 ]
 
 const summaryItems = (rows) => [
-  { label: 'Normal Admins', value: rows.length, tone: 'blue' },
-  { label: 'Active Logins', value: rows.filter((row) => row.lastLogin).length, tone: 'emerald' },
+  { label: 'Admins', value: rows.length },
+  { label: 'Have logged in', value: rows.filter((row) => row.lastLogin).length },
 ]
-
-const toneClasses = {
-  blue: 'bg-sky-50 text-sky-900 border-sky-100 dark:bg-sky-950/30 dark:text-sky-100 dark:border-sky-900/40',
-  emerald: 'bg-emerald-50 text-emerald-900 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-100 dark:border-emerald-900/40',
-}
 
 const Admins = () => {
   const [rows, setRows] = useState([])
@@ -108,49 +115,21 @@ const Admins = () => {
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">Admin Accounts</h2>
-          <p className="mt-1 text-stone-500 dark:text-stone-400">
-            Super Admin can review and remove standard admin accounts from this panel.
-          </p>
-        </div>
+      <PageHeader
+        description="Everyone with admin access. Invite new admins from the dashboard; remove access here."
+        onRefresh={loadAdmins}
+      />
 
-        <Button type="button" variant="outline" onClick={loadAdmins}>
-          Refresh
-        </Button>
-      </div>
+      <StatStrip items={summaryItems(rows)} />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {summaryItems(rows).map((metric) => (
-          <div
-            key={metric.label}
-            className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
-          >
-            <p className="text-sm font-medium opacity-80">{metric.label}</p>
-            <p className="mt-3 text-3xl font-bold">{metric.value}</p>
-          </div>
-        ))}
-      </div>
-
-      {error && (
-        <Card className="border-red-100 dark:border-red-900/40">
-          <div className="flex items-start gap-3 text-red-700 dark:text-red-300">
-            <Shield className="mt-0.5 h-5 w-5" />
-            <div>
-              <p className="font-semibold">Could not load admin accounts</p>
-              <p className="mt-1 text-sm">{error}</p>
-            </div>
-          </div>
-        </Card>
-      )}
+      {error && <ErrorNotice title="Couldn’t load admins" message={error} />}
 
       <Table
         columns={columns(deletingId, handleDelete)}
         data={rows}
         loading={loading}
-        emptyMessage="No standard admin accounts found."
-        searchPlaceholder="Search admins by ID, name, email, or login time..."
+        emptyMessage="No other admins yet."
+        searchPlaceholder="Search by name or email"
       />
     </div>
   )

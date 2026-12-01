@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  Building2,
-  CalendarDays,
-  ClipboardCheck,
-  CreditCard,
-  DoorOpen,
-  Users,
-  Wrench
-} from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../auth/AuthContext'
 import Card from '../components/common/Card'
@@ -26,23 +17,6 @@ import {
 } from '../services/adminService'
 import { formatCurrency, formatDate, formatDateTime } from '../utils/helpers'
 
-const quickLinks = [
-  { to: '/admin/students', label: 'Students', description: 'Review student allocations', icon: Users, tone: 'bg-sky-50 text-sky-700 dark:bg-sky-950/30 dark:text-sky-300' },
-  { to: '/admin/rooms', label: 'Rooms', description: 'Track room occupancy', icon: DoorOpen, tone: 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300' },
-  { to: '/admin/blocks', label: 'Blocks', description: 'See block capacity and room groups', icon: Building2, tone: 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300' },
-  { to: '/admin/bookings', label: 'Bookings', description: 'Inspect student booking logs', icon: ClipboardCheck, tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300' },
-  { to: '/admin/payments', label: 'Payments', description: 'Monitor recent collections', icon: CreditCard, tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300' },
-  { to: '/admin/maintenance', label: 'Maintenance', description: 'Handle pending work', icon: Wrench, tone: 'bg-orange-50 text-orange-700 dark:bg-orange-950/30 dark:text-orange-300' },
-  { to: '/admin/leaves', label: 'Leaves', description: 'Watch leave approvals', icon: CalendarDays, tone: 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300' },
-]
-
-const superAdminHiddenLinks = new Set([
-  '/admin/fees',
-  '/admin/mess',
-  '/admin/maintenance',
-  '/admin/leaves',
-])
-
 const getBookingBadgeVariant = (status) => {
   if (status === 'Approved') return 'success'
   if (status === 'Rejected') return 'danger'
@@ -54,6 +28,8 @@ const getPaymentBadgeVariant = (status) => {
   if (status === 'Rejected') return 'danger'
   return 'warning'
 }
+
+const plural = (count, word) => `${Number(count || 0)} ${word}${Number(count || 0) === 1 ? '' : 's'}`
 
 const Dashboard = () => {
   const { user } = useAuth()
@@ -185,9 +161,6 @@ const Dashboard = () => {
     maintenance: summary?.pendingMaintenance || 0,
   }
 
-  const visibleQuickLinks = quickLinks.filter(
-    (item) => !isSuperAdmin || !superAdminHiddenLinks.has(item.to)
-  )
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -199,7 +172,7 @@ const Dashboard = () => {
               Hello, {user?.name?.split(' ')[0] || 'there'}.
             </h1>
             <p className="mt-3 max-w-xl text-sm lg:text-base text-white/80">
-              Here’s what needs your attention today: {summary?.pendingBookingRequests || 0} booking requests, {summary?.pendingPaymentRequests || 0} payments to check{isSuperAdmin ? '' : `, and ${summary?.pendingMaintenance || 0} repairs`}.
+              Waiting on you today: {plural(summary?.pendingBookingRequests, 'booking request')}, {plural(summary?.pendingPaymentRequests, 'payment')} to check{isSuperAdmin ? '' : `, and ${plural(summary?.pendingMaintenance, 'repair')}`}.
             </p>
           </div>
 
@@ -239,7 +212,7 @@ const Dashboard = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.1fr,0.9fr] gap-6">
         <Card
-          title="Room Occupancy"
+          title="Rooms"
           subtitle={
             isSuperAdmin
               ? 'Available rooms and occupied rooms across the hostel'
@@ -266,16 +239,16 @@ const Dashboard = () => {
         </Card>
 
         <Card
-          title="Recent Payments"
+          title="Latest payments"
           subtitle={`Total collection: ${formatCurrency(summary?.totalCollection)}`}
-          action={<Link to="/admin/payments" className="text-sm text-primary dark:text-amber-400 hover:underline">Open requests</Link>}
+          action={<Link to="/admin/payments" className="text-sm text-primary dark:text-amber-400 hover:underline">All payments</Link>}
         >
           <div className="space-y-3">
             {payments.length === 0 ? (
-              <p className="text-sm text-stone-500 dark:text-stone-400">No payments available yet.</p>
+              <p className="text-sm text-stone-500 dark:text-stone-400">No payments yet.</p>
             ) : (
               payments.map((payment) => (
-                <div key={payment.payment_id} className="flex items-center justify-between rounded-lg bg-stone-50 dark:bg-stone-800/60 p-4">
+                <div key={payment.payment_id} className="flex items-center justify-between border-b border-stone-200 pb-3 last:border-0 last:pb-0 dark:border-stone-800">
                   <div>
                     <p className="font-semibold text-stone-900 dark:text-white">{payment.student_name}</p>
                     <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
@@ -293,38 +266,18 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr,0.85fr] gap-6">
-        <Card title="Admin Navigation" subtitle="Jump directly into the rest of the dashboard pages">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {visibleQuickLinks.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="rounded-lg border border-stone-200 dark:border-stone-800 p-4 transition-colors hover:border-stone-400 dark:hover:border-stone-600"
-              >
-                <div className={`inline-flex h-11 w-11 items-center justify-center rounded-lg ${item.tone}`}>
-                  <item.icon className="w-5 h-5" />
-                </div>
-                <div className="mt-4">
-                  <p className="font-semibold text-stone-900 dark:text-white">{item.label}</p>
-                  <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{item.description}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Card>
-
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <>
           <Card
-            title="Room Booking Requests"
-            subtitle="Latest student room bookings waiting for review"
+            title="Waiting for approval"
+            action={<Link to="/admin/bookings" className="text-sm text-primary dark:text-amber-400 hover:underline">All bookings</Link>}
           >
             <div className="space-y-3">
               {bookingRequests.length === 0 ? (
-                <p className="text-sm text-stone-500 dark:text-stone-400">No pending room booking requests right now.</p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">Nothing waiting. All caught up.</p>
               ) : (
                 bookingRequests.map((booking) => (
-                  <div key={booking.booking_id} className="rounded-lg bg-stone-50 dark:bg-stone-800/60 p-4">
+                  <div key={booking.booking_id} className="border-b border-stone-200 pb-3 last:border-0 last:pb-0 dark:border-stone-800">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-semibold text-stone-900 dark:text-white">{booking.student_name}</p>
@@ -361,16 +314,15 @@ const Dashboard = () => {
 
           {!isSuperAdmin && (
             <Card
-              title="Pending Maintenance"
-              subtitle="Rooms needing attention first"
-              action={<Link to="/admin/maintenance" className="text-sm text-primary dark:text-amber-400 hover:underline">Open tracker</Link>}
+              title="Repairs to do"
+              action={<Link to="/admin/maintenance" className="text-sm text-primary dark:text-amber-400 hover:underline">All repairs</Link>}
             >
               <div className="space-y-3">
                 {maintenance.length === 0 ? (
-                  <p className="text-sm text-stone-500 dark:text-stone-400">No pending issues at the moment.</p>
+                  <p className="text-sm text-stone-500 dark:text-stone-400">No open repairs.</p>
                 ) : (
                   maintenance.map((request) => (
-                    <div key={request.request_id} className="rounded-lg bg-stone-50 dark:bg-stone-800/60 p-4">
+                    <div key={request.request_id} className="border-b border-stone-200 pb-3 last:border-0 last:pb-0 dark:border-stone-800">
                       <div className="flex items-center justify-between">
                         <p className="font-semibold text-stone-900 dark:text-white">Room {request.room_number}</p>
                         <Badge variant="warning">{request.status}</Badge>
@@ -383,18 +335,18 @@ const Dashboard = () => {
               </div>
             </Card>
           )}
-        </div>
+        </>
       </div>
 
       {user?.role === 'SuperAdmin' && (
         <Card
-          title="Invite Admin"
-          subtitle="Create invite-only admin accounts without reopening public registration"
+          title="Invite an admin"
+          subtitle="They’ll get an email with a link to set up their account."
         >
           <form onSubmit={handleInviteSubmit} className="flex flex-col gap-4 md:flex-row md:items-end">
             <div className="flex-1">
               <Input
-                label="Admin Email"
+                label="Their email"
                 name="inviteEmail"
                 type="email"
                 placeholder="newadmin@hostelms.com"
@@ -403,12 +355,9 @@ const Dashboard = () => {
               />
             </div>
             <Button type="submit" loading={inviteLoading} className="md:min-w-[180px]">
-              Send Invite
+              Send invite
             </Button>
           </form>
-          <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">
-            The invited admin will receive a registration link based on the configured frontend origin.
-          </p>
           {inviteRegistrationUrl && (
             <div className="mt-2 space-y-2">
               <p className="text-sm text-amber-600 dark:text-amber-300 break-all">

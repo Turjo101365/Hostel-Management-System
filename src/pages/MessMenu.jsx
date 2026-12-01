@@ -12,10 +12,33 @@ const dayOptions = [
 ]
 
 const columns = [
-  { header: 'Day', key: 'day', sortable: true },
-  { header: 'Breakfast', key: 'breakfast' },
-  { header: 'Lunch', key: 'lunch' },
-  { header: 'Dinner', key: 'dinner' },
+  {
+    header: 'Day',
+    key: 'day',
+    sortable: true,
+    render: (row) => <span className="font-medium text-ink dark:text-stone-100">{row.day}</span>,
+  },
+  {
+    header: 'Breakfast',
+    key: 'breakfast',
+    render: (row) => row.breakfast
+      ? <span className="text-stone-700 dark:text-stone-300">{row.breakfast}</span>
+      : <span className="text-stone-400">Not set</span>,
+  },
+  {
+    header: 'Lunch',
+    key: 'lunch',
+    render: (row) => row.lunch
+      ? <span className="text-stone-700 dark:text-stone-300">{row.lunch}</span>
+      : <span className="text-stone-400">Not set</span>,
+  },
+  {
+    header: 'Dinner',
+    key: 'dinner',
+    render: (row) => row.dinner
+      ? <span className="text-stone-700 dark:text-stone-300">{row.dinner}</span>
+      : <span className="text-stone-400">Not set</span>,
+  },
 ]
 
 const fields = [
@@ -51,9 +74,9 @@ const fields = [
 ]
 
 const summaryItems = (rows) => [
-  { label: 'Scheduled Days', value: rows.length, tone: 'blue' },
-  { label: 'Breakfast Slots', value: rows.filter((row) => row.breakfast).length, tone: 'amber' },
-  { label: 'Dinner Slots', value: rows.filter((row) => row.dinner).length, tone: 'emerald' },
+  { label: 'Days planned', value: rows.length, tone: 'blue' },
+  { label: 'Breakfasts', value: rows.filter((row) => row.breakfast).length, tone: 'amber' },
+  { label: 'Dinners', value: rows.filter((row) => row.dinner).length, tone: 'emerald' },
 ]
 
 const getInitialValues = () => ({

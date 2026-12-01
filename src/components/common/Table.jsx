@@ -88,7 +88,7 @@ const Table = ({
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`px-6 py-3 text-left text-xs font-semibold text-stone-500 dark:text-stone-400 ${
+                  className={`px-4 py-3 text-left text-xs font-semibold text-stone-500 dark:text-stone-400 ${
                     col.sortable ? 'cursor-pointer hover:text-stone-700 dark:hover:text-stone-200' : ''
                   }`}
                   onClick={() => col.sortable && handleSort(col.key)}
@@ -106,7 +106,7 @@ const Table = ({
           <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
             {paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center text-stone-500 dark:text-stone-400">
+                <td colSpan={columns.length} className="px-4 py-12 text-center text-stone-500 dark:text-stone-400">
                   {emptyMessage}
                 </td>
               </tr>
@@ -114,7 +114,7 @@ const Table = ({
               paginatedData.map((row, rowIdx) => (
                 <tr key={rowIdx} className="hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors">
                   {columns.map((col, colIdx) => (
-                    <td key={colIdx} className="px-6 py-4 text-sm text-stone-700 dark:text-stone-300">
+                    <td key={colIdx} className="px-4 py-3.5 text-sm text-stone-700 dark:text-stone-300">
                       {col.render ? col.render(row) : row[col.key]}
                     </td>
                   ))}
