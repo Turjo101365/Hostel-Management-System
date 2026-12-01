@@ -12,10 +12,10 @@ const navItems = [
 ]
 
 const getNavClasses = ({ isActive }) => (
-  `rounded-full px-4 py-2 text-sm font-medium transition ${
+  `px-3 py-2 text-sm font-medium transition ${
     isActive
-      ? 'bg-cyan-500/12 text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-200'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+      ? 'text-ink underline decoration-amber-500 decoration-2 underline-offset-[10px] dark:text-white'
+      : 'text-stone-600 hover:text-ink dark:text-stone-400 dark:hover:text-white'
   }`
 )
 
@@ -30,19 +30,16 @@ const PublicNavbar = () => {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-paper/90 backdrop-blur dark:border-stone-800 dark:bg-stone-950/90">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3" onClick={closeMenu}>
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-600 ring-1 ring-cyan-400/30 dark:text-cyan-300">
-            <Building2 className="h-6 w-6" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-white dark:bg-amber-400 dark:text-stone-950">
+            <Building2 className="h-5 w-5" strokeWidth={1.8} />
           </div>
-          <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-cyan-600 dark:text-cyan-300">HostelMS</p>
-            <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Hostel Management System</h1>
-          </div>
+          <h1 className="font-serif text-xl font-semibold tracking-tight text-ink dark:text-white">HostelMS</h1>
         </Link>
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-3 md:flex">
           {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={getNavClasses}>
               {item.label}
@@ -54,7 +51,7 @@ const PublicNavbar = () => {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 text-slate-700 transition hover:border-cyan-400/40 hover:text-cyan-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:text-cyan-200"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-stone-600 transition hover:bg-stone-200/60 hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
             aria-label="Toggle light and dark mode"
           >
             {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -63,7 +60,7 @@ const PublicNavbar = () => {
           {isAuthenticated ? (
             <Link
               to={dashboardPath}
-              className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+              className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
             >
               Open Dashboard
             </Link>
@@ -71,19 +68,19 @@ const PublicNavbar = () => {
             <>
               <Link
                 to="/student/login"
-                className="rounded-xl border border-cyan-200 bg-cyan-50 px-5 py-2.5 text-sm font-medium text-cyan-700 transition hover:border-cyan-400/50 hover:text-cyan-800 dark:border-cyan-400/30 dark:bg-cyan-500/10 dark:text-cyan-200"
+                className="px-2 py-2.5 text-sm font-medium text-stone-700 transition hover:text-ink dark:text-stone-300 dark:hover:text-white"
               >
-                Student Portal
+                Student portal
               </Link>
               <Link
                 to="/login"
-                className="rounded-xl border border-slate-200 bg-white/70 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-cyan-400/50 hover:text-cyan-700 dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:text-white"
+                className="rounded-full border border-stone-300 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-ink dark:border-stone-700 dark:text-stone-100 dark:hover:border-stone-400"
               >
-                Login
+                Staff login
               </Link>
               <Link
                 to="/register"
-                className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+                className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
               >
                 Register
               </Link>
@@ -95,7 +92,7 @@ const PublicNavbar = () => {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 text-slate-700 transition hover:border-cyan-400/40 hover:text-cyan-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:text-cyan-200"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-stone-600 transition hover:bg-stone-200/60 hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
             aria-label="Toggle light and dark mode"
           >
             {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -104,7 +101,7 @@ const PublicNavbar = () => {
           <button
             type="button"
             onClick={() => setIsMenuOpen((open) => !open)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white/70 text-slate-700 transition hover:border-cyan-400/40 hover:text-cyan-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-stone-600 transition hover:bg-stone-200/60 hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
             aria-label="Toggle navigation"
           >
             {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -113,7 +110,7 @@ const PublicNavbar = () => {
       </div>
 
       {isMenuOpen ? (
-        <div className="border-t border-slate-200/80 bg-white/95 px-4 py-4 dark:border-white/10 dark:bg-slate-950/95 md:hidden">
+        <div className="border-t border-stone-200 bg-paper px-4 py-4 dark:border-stone-800 dark:bg-stone-950 md:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-2">
             {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} className={getNavClasses} onClick={closeMenu}>
@@ -121,12 +118,12 @@ const PublicNavbar = () => {
               </NavLink>
             ))}
 
-            <div className="mt-3 flex flex-col gap-2 border-t border-slate-200/80 pt-3 dark:border-white/10">
+            <div className="mt-3 flex flex-col gap-2 border-t border-stone-200 pt-3 dark:border-stone-800">
               {isAuthenticated ? (
                 <Link
                   to={dashboardPath}
                   onClick={closeMenu}
-                  className="rounded-xl bg-cyan-500 px-5 py-3 text-center text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+                  className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-primary-dark dark:bg-amber-400 dark:text-stone-950"
                 >
                   Open Dashboard
                 </Link>
@@ -135,21 +132,21 @@ const PublicNavbar = () => {
                   <Link
                     to="/student/login"
                     onClick={closeMenu}
-                    className="rounded-xl border border-cyan-200 bg-cyan-50 px-5 py-3 text-center text-sm font-medium text-cyan-700 transition hover:border-cyan-400/50 hover:text-cyan-800 dark:border-cyan-400/30 dark:bg-cyan-500/10 dark:text-cyan-200"
+                    className="rounded-full border border-stone-300 px-5 py-3 text-center text-sm font-medium text-ink dark:border-stone-700 dark:text-stone-100"
                   >
                     Student Portal
                   </Link>
                   <Link
                     to="/login"
                     onClick={closeMenu}
-                    className="rounded-xl border border-slate-200 bg-white/70 px-5 py-3 text-center text-sm font-medium text-slate-700 transition hover:border-cyan-400/50 hover:text-cyan-700 dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:text-white"
+                    className="rounded-full border border-stone-300 px-5 py-3 text-center text-sm font-medium text-ink dark:border-stone-700 dark:text-stone-100"
                   >
                     Login
                   </Link>
                   <Link
                     to="/register"
                     onClick={closeMenu}
-                    className="rounded-xl bg-cyan-500 px-5 py-3 text-center text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+                    className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-primary-dark dark:bg-amber-400 dark:text-stone-950"
                   >
                     Register
                   </Link>

@@ -17,10 +17,13 @@ export default {
         accent: '#10B981',
         surface: '#FFFFFF',
         background: '#F8FAFC',
+        paper: '#F7F4EE',
+        ink: '#1C1B19',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
         heading: ['Poppins', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
       },
     },
   },
