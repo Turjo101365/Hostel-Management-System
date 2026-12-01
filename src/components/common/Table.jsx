@@ -54,10 +54,10 @@ const Table = ({
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 overflow-hidden">
+      <div className="bg-white dark:bg-stone-900 rounded-lg border border-stone-200 dark:border-stone-800 overflow-hidden">
         <div className="animate-pulse p-4 space-y-4">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-12 bg-gray-200 dark:bg-slate-700 rounded" />
+            <div key={i} className="h-12 bg-stone-200 dark:bg-stone-700 rounded" />
           ))}
         </div>
       </div>
@@ -65,17 +65,17 @@ const Table = ({
   }
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 overflow-hidden">
+    <div className="bg-white dark:bg-stone-900 rounded-lg border border-stone-200 dark:border-stone-800 overflow-hidden">
       {searchable && (
-        <div className="p-4 border-b border-gray-100 dark:border-slate-700">
+        <div className="p-4 border-b border-stone-100 dark:border-stone-700">
           <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
             <input
               type="text"
               placeholder={searchPlaceholder}
               value={searchTerm}
               onChange={handleSearch}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 dark:border-slate-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary dark:focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+              className="w-full pl-10 pr-4 py-2 border border-stone-200 dark:border-stone-600 rounded-lg bg-stone-50 dark:bg-stone-900 text-stone-900 dark:text-white focus:ring-1 focus:ring-primary dark:focus:ring-amber-400 focus:border-transparent outline-none transition-all"
             />
           </div>
         </div>
@@ -83,13 +83,13 @@ const Table = ({
 
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 dark:bg-slate-900 border-b border-gray-100 dark:border-slate-700">
+          <thead className="bg-stone-50 dark:bg-stone-950/40 border-b border-stone-200 dark:border-stone-800">
             <tr>
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider ${
-                    col.sortable ? 'cursor-pointer hover:text-gray-700 dark:hover:text-gray-200' : ''
+                  className={`px-6 py-3 text-left text-xs font-semibold text-stone-500 dark:text-stone-400 ${
+                    col.sortable ? 'cursor-pointer hover:text-stone-700 dark:hover:text-stone-200' : ''
                   }`}
                   onClick={() => col.sortable && handleSort(col.key)}
                 >
@@ -103,18 +103,18 @@ const Table = ({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+          <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
             {paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                <td colSpan={columns.length} className="px-6 py-12 text-center text-stone-500 dark:text-stone-400">
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
               paginatedData.map((row, rowIdx) => (
-                <tr key={rowIdx} className="hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                <tr key={rowIdx} className="hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors">
                   {columns.map((col, colIdx) => (
-                    <td key={colIdx} className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
+                    <td key={colIdx} className="px-6 py-4 text-sm text-stone-700 dark:text-stone-300">
                       {col.render ? col.render(row) : row[col.key]}
                     </td>
                   ))}

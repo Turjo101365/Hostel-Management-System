@@ -78,7 +78,7 @@ const Bookings = () => {
       render: (row) => (
         <div className="space-y-1">
           <p>{row.student_email || '-'}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{row.student_phone || 'No phone'}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{row.student_phone || 'No phone'}</p>
         </div>
       ),
     },
@@ -88,7 +88,7 @@ const Bookings = () => {
       render: (row) => (
         <div>
           <p className="font-medium">{row.room_title || '-'}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{row.room_category || '-'}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 capitalize">{row.room_category || '-'}</p>
         </div>
       ),
     },
@@ -98,7 +98,7 @@ const Bookings = () => {
       render: (row) => (
         <div>
           <p className="font-medium">{row.allocated_room_number ? `Room ${row.allocated_room_number}` : 'Pending'}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{row.allocated_block_name || 'Block pending'}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{row.allocated_block_name || 'Block pending'}</p>
         </div>
       ),
     },
@@ -127,7 +127,7 @@ const Bookings = () => {
             Accept
           </Button>
         ) : (
-          <span className="text-xs text-gray-500 dark:text-gray-400">No action needed</span>
+          <span className="text-xs text-stone-500 dark:text-stone-400">No action needed</span>
         )
       ),
     },
@@ -139,8 +139,8 @@ const Bookings = () => {
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Booking Transactions</h2>
-          <p className="mt-1 text-gray-500 dark:text-gray-400">
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">Booking Transactions</h2>
+          <p className="mt-1 text-stone-500 dark:text-stone-400">
             Review room booking requests here. Payment approvals are handled in the Payments page.
           </p>
         </div>
@@ -155,7 +155,7 @@ const Bookings = () => {
         {metrics.map((metric) => (
           <div
             key={metric.label}
-            className={`rounded-2xl border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
+            className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
           >
             <p className="text-sm font-medium opacity-80">{metric.label}</p>
             <p className="mt-3 text-3xl font-bold">{metric.value}</p>

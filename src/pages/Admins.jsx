@@ -110,8 +110,8 @@ const Admins = () => {
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Admin Accounts</h2>
-          <p className="mt-1 text-gray-500 dark:text-gray-400">
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">Admin Accounts</h2>
+          <p className="mt-1 text-stone-500 dark:text-stone-400">
             Super Admin can review and remove standard admin accounts from this panel.
           </p>
         </div>
@@ -125,7 +125,7 @@ const Admins = () => {
         {summaryItems(rows).map((metric) => (
           <div
             key={metric.label}
-            className={`rounded-2xl border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
+            className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
           >
             <p className="text-sm font-medium opacity-80">{metric.label}</p>
             <p className="mt-3 text-3xl font-bold">{metric.value}</p>

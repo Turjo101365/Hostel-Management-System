@@ -1,217 +1,143 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, BedDouble, Building2, ShieldCheck, Sparkles, Users } from 'lucide-react'
-import AnimatedBackdrop from '../components/layout/AnimatedBackdrop'
+import { ArrowRight } from 'lucide-react'
 import PublicNavbar from '../components/layout/PublicNavbar'
 import Footer from '../components/layout/Footer'
 
-const highlights = [
+const photo = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`
+
+const beliefs = [
   {
-    title: 'Smart Room Management',
-    description: 'Track room allocation, occupancy, and student records from one admin workspace.',
-    icon: BedDouble,
+    title: 'A room should feel like yours',
+    text: 'Clean beds, a proper desk, decent light and a door that locks. The basics, done well, every term.',
   },
   {
-    title: 'Secure Operations',
-    description: 'Authentication, password reset, and protected admin routes keep management access controlled.',
-    icon: ShieldCheck,
+    title: 'Paperwork shouldn’t eat your week',
+    text: 'Bookings, fees and requests happen online, so nobody has to chase a signature or a lost receipt.',
   },
   {
-    title: 'Built For Hostel Teams',
-    description: 'Administrative teams can manage daily operations without juggling disconnected tools.',
-    icon: Users,
+    title: 'Someone should always pick up',
+    text: 'The office keeps track of every request, from a broken fan to a leave application, until it’s closed.',
   },
 ]
 
-const stats = [
-  { label: 'Students Supported', value: '1.2K+' },
-  { label: 'Rooms Managed', value: '150+' },
-  { label: 'Admin Coverage', value: '24/7' },
-]
-
-const aboutPhotos = [
-  {
-    src: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Well-designed shared room interior',
-    title: 'Comfortable Living Spaces',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Clean modern hostel room',
-    title: 'Organized Accommodation',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Welcoming common area',
-    title: 'Shared Community Areas',
-  },
+const coverage = [
+  ['Students', 'Profiles, guardians and room assignments'],
+  ['Rooms & blocks', 'Occupancy and availability at a glance'],
+  ['Bookings', 'Requests from the website, approved by staff'],
+  ['Fees & payments', 'Monthly rent with a record of every payment'],
+  ['Maintenance', 'Repair requests tracked until they’re fixed'],
+  ['Leave requests', 'Apply, approve and keep a history'],
+  ['Mess menu', 'The week’s meals, posted where students look'],
 ]
 
 const About = () => {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <AnimatedBackdrop variant="public" />
+    <div className="min-h-screen bg-paper text-ink transition-colors dark:bg-stone-950 dark:text-stone-100">
+      <PublicNavbar />
 
-      <div className="relative z-10">
-        <PublicNavbar />
+      <main>
+        <section className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pb-20 lg:pt-20">
+          <p className="text-sm font-medium text-amber-700 dark:text-amber-400">About us</p>
+          <h2 className="mt-5 max-w-3xl font-serif text-[2.4rem] font-medium leading-[1.1] tracking-tight text-ink dark:text-stone-50 sm:text-6xl">
+            We look after the place, so students can look after their studies.
+          </h2>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-stone-600 dark:text-stone-400">
+            HostelMS started as a simple idea: running a student hostel shouldn’t depend on registers,
+            spreadsheets and phone calls. Everything a resident or a warden needs now lives in one place.
+          </p>
+        </section>
 
-        <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <section className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-200">
-                <Sparkles className="h-4 w-4" />
-                About HostelMS
-              </div>
-
-              <h2 className="mt-6 text-4xl font-black tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
-                A cleaner way to manage hostel life from one connected platform.
-              </h2>
-
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                HostelMS is designed to help administrators manage students, rooms, bookings, payments,
-                maintenance, and leave requests with live MSSQL-backed updates. The goal is simple:
-                reduce manual work and make every core hostel workflow easier to track.
-              </p>
-
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-6 py-3 text-base font-semibold text-slate-950 transition hover:bg-cyan-400"
-                >
-                  Contact Our Team
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 px-6 py-3 text-base font-semibold text-slate-800 transition hover:border-cyan-400/50 hover:bg-white/70 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
-                >
-                  Back To Home
-                </Link>
-              </div>
+        <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] sm:gap-4">
+            <img
+              src={photo('photo-1505693416388-ac5ce068fe85')}
+              alt="A made bed in a warmly lit room"
+              className="h-72 w-full rounded-lg object-cover sm:h-[26rem]"
+            />
+            <div className="grid gap-3 sm:gap-4">
+              <img
+                src={photo('photo-1522708323590-d24dbb6b0267')}
+                alt="Shared living area"
+                loading="lazy"
+                className="h-48 w-full rounded-lg object-cover sm:h-full"
+              />
+              <img
+                src={photo('photo-1494526585095-c41746248156')}
+                alt="Hostel building from outside"
+                loading="lazy"
+                className="hidden h-full w-full rounded-lg object-cover sm:block"
+              />
             </div>
+          </div>
+        </section>
 
-            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-              {stats.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-[1.75rem] border border-slate-200 bg-white/80 p-6 shadow-xl shadow-slate-200/60 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-slate-950/20"
-                >
-                  <p className="text-sm uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">{item.label}</p>
-                  <p className="mt-4 text-4xl font-black text-slate-900 dark:text-white">{item.value}</p>
+        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+          <h3 className="max-w-md font-serif text-3xl font-medium leading-tight text-ink dark:text-stone-50">
+            What we care about.
+          </h3>
+          <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-stone-200 dark:md:divide-stone-800">
+            {beliefs.map((item, index) => (
+              <div key={item.title} className={index === 0 ? 'md:pr-8' : 'md:px-8'}>
+                <span className="font-serif text-2xl text-amber-700 dark:text-amber-400">0{index + 1}</span>
+                <h4 className="mt-3 text-lg font-semibold text-ink dark:text-stone-100">{item.title}</h4>
+                <p className="mt-2 text-base leading-relaxed text-stone-600 dark:text-stone-400">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="border-y border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900/60">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8 lg:py-20">
+            <div>
+              <h3 className="font-serif text-3xl font-medium leading-tight text-ink dark:text-stone-50">
+                What the system handles.
+              </h3>
+              <p className="mt-4 max-w-sm text-base leading-relaxed text-stone-600 dark:text-stone-400">
+                Students use the portal. Staff use the admin dashboard. Both are looking at the same
+                records, so nothing has to be copied twice.
+              </p>
+            </div>
+            <dl className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+              {coverage.map(([term, detail]) => (
+                <div key={term} className="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                  <dt className="font-semibold text-ink dark:text-stone-100">{term}</dt>
+                  <dd className="text-stone-600 dark:text-stone-400">{detail}</dd>
                 </div>
               ))}
-            </div>
-          </section>
+            </dl>
+          </div>
+        </section>
 
-          <section className="mt-20 grid gap-6 md:grid-cols-3">
-            {highlights.map(({ title, description, icon: Icon }) => (
-              <article
-                key={title}
-                className="rounded-[1.75rem] border border-slate-200 bg-white/80 p-6 shadow-lg shadow-slate-200/60 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-slate-950/20"
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 border-b border-stone-200 pb-16 dark:border-stone-800 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h3 className="font-serif text-2xl font-medium text-ink dark:text-stone-50 sm:text-3xl">
+                Want to see a room first?
+              </h3>
+              <p className="mt-2 text-base text-stone-600 dark:text-stone-400">
+                Browse what’s available, or drop the office a line.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/contact"
+                className="rounded-full border border-stone-300 px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink dark:border-stone-700 dark:text-stone-100 dark:hover:border-stone-400"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300">
-                  <Icon className="h-6 w-6" />
-                </div>
-                <h3 className="mt-6 text-xl font-semibold text-slate-900 dark:text-white">{title}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{description}</p>
-              </article>
-            ))}
-          </section>
-
-          <section className="mt-20">
-            <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-sm uppercase tracking-[0.35em] text-cyan-600 dark:text-cyan-300">Photo Overview</p>
-                <h3 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-                  A clearer picture of the hostel experience.
-                </h3>
-              </div>
-              <p className="max-w-2xl text-sm leading-7 text-slate-500 dark:text-slate-400">
-                These visuals help present the kind of accommodation, order, and community experience
-                the platform is designed to support.
-              </p>
+                Contact us
+              </Link>
+              <Link
+                to="/rooms"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
+              >
+                See rooms
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
+          </div>
+        </section>
+      </main>
 
-            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-              <article className="group relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white/80 shadow-2xl shadow-slate-200/60 dark:border-white/10 dark:bg-white/5 dark:shadow-slate-950/20">
-                <img
-                  src={aboutPhotos[0].src}
-                  alt={aboutPhotos[0].alt}
-                  loading="lazy"
-                  className="h-[420px] w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-8">
-                  <p className="text-sm uppercase tracking-[0.35em] text-cyan-200">{aboutPhotos[0].title}</p>
-                  <p className="mt-3 max-w-xl text-sm leading-7 text-slate-200">
-                    Clean, comfortable room environments are central to a professional hostel management experience.
-                  </p>
-                </div>
-              </article>
-
-              <div className="grid gap-6">
-                {aboutPhotos.slice(1).map((photo) => (
-                  <article
-                    key={photo.title}
-                    className="group overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white/80 shadow-xl shadow-slate-200/60 dark:border-white/10 dark:bg-white/5 dark:shadow-slate-950/20"
-                  >
-                    <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      className="h-52 w-full object-cover transition duration-700 group-hover:scale-105"
-                    />
-                    <div className="p-5">
-                      <h4 className="text-lg font-semibold text-slate-900 dark:text-white">{photo.title}</h4>
-                      <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">
-                        Professional accommodation is supported by clearer visibility into rooms, facilities, and operations.
-                      </p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="mt-20 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="rounded-[2rem] border border-slate-200 bg-slate-100/90 p-8 shadow-2xl shadow-cyan-100/60 dark:border-white/10 dark:bg-slate-900/80 dark:shadow-cyan-950/10">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
-                <Building2 className="h-7 w-7" />
-              </div>
-              <h3 className="mt-6 text-2xl font-bold text-slate-900 dark:text-white">What the system covers</h3>
-              <p className="mt-4 text-base leading-8 text-slate-600 dark:text-slate-300">
-                The admin dashboard connects student records, room assignments, hostel blocks, mess menu,
-                fees, maintenance, and booking approvals into one workflow. Changes made from the frontend
-                are designed to stay synced with the actual database.
-              </p>
-            </div>
-
-            <div className="rounded-[2rem] border border-slate-200 bg-white/80 p-8 shadow-2xl shadow-slate-200/60 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-slate-950/20">
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Why this matters</h3>
-              <div className="mt-6 space-y-4">
-                <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 dark:border-white/10 dark:bg-slate-950/70">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">Fewer manual updates</p>
-                  <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">
-                    Admins can update records directly from the portal without relying on scattered spreadsheets.
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 dark:border-white/10 dark:bg-slate-950/70">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">More reliable data</p>
-                  <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">
-                    The app is structured so actions from the UI reflect in MSSQL-backed resources.
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 dark:border-white/10 dark:bg-slate-950/70">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">A better admin experience</p>
-                  <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">
-                    Clean navigation helps admins move from the public site into the protected dashboard smoothly.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-        </main>
-
-        <Footer variant="public" />
-      </div>
+      <Footer variant="public" />
     </div>
   )
 }

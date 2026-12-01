@@ -14,7 +14,7 @@ const toneClasses = {
   amber: 'bg-amber-50 text-amber-900 border-amber-100 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900/40',
   emerald: 'bg-emerald-50 text-emerald-900 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-100 dark:border-emerald-900/40',
   rose: 'bg-rose-50 text-rose-900 border-rose-100 dark:bg-rose-950/30 dark:text-rose-100 dark:border-rose-900/40',
-  violet: 'bg-violet-50 text-violet-900 border-violet-100 dark:bg-violet-950/30 dark:text-violet-100 dark:border-violet-900/40',
+  violet: 'bg-amber-50 text-amber-900 border-amber-100 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900/40',
 }
 
 const CrudResourcePage = ({
@@ -229,15 +229,15 @@ const CrudResourcePage = ({
   const activeFormNote =
     typeof formNote === 'function' ? formNote({ editingRow, values: formValues }) : formNote
   const modalSubtitle = editingRow
-    ? 'Update the details below and save the changes directly to the live database.'
-    : 'Fill in the details below to create a new record and sync it instantly with MSSQL.'
+    ? 'Update the details below and save.'
+    : 'Fill in the details below to add a new record.'
 
   return (
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{title}</h2>
-          <p className="mt-1 text-gray-500 dark:text-gray-400">{description}</p>
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">{title}</h2>
+          <p className="mt-1 text-stone-500 dark:text-stone-400">{description}</p>
         </div>
 
         <div className="flex flex-wrap gap-3">
@@ -257,7 +257,7 @@ const CrudResourcePage = ({
           {metrics.map((metric) => (
             <div
               key={metric.label}
-              className={`rounded-2xl border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
+              className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
             >
               <p className="text-sm font-medium opacity-80">{metric.label}</p>
               <p className="mt-3 text-3xl font-bold">{metric.value}</p>
@@ -296,9 +296,9 @@ const CrudResourcePage = ({
       >
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-4 shadow-sm dark:border-sky-900/40 dark:from-sky-950/30 dark:to-slate-900/40">
+            <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4 shadow-sm dark:border-sky-900/40 dark:bg-sky-950/20">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
@@ -312,31 +312,31 @@ const CrudResourcePage = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-4 shadow-sm dark:border-emerald-900/40 dark:from-emerald-950/30 dark:to-slate-900/40">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+            <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-4 shadow-sm dark:border-emerald-900/40 dark:bg-emerald-950/20">
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 Persistence
               </p>
               <p className="mt-2 text-sm leading-6 text-emerald-900 dark:text-emerald-100">
-                This popup is connected to the real MSSQL backend, not local mock data.
+                Changes are saved as soon as you submit.
               </p>
             </div>
           </div>
 
           {activeFormNote && (
-            <div className="rounded-2xl border border-amber-100 bg-amber-50/90 p-4 text-sm text-amber-900 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
+            <div className="rounded-lg border border-amber-100 bg-amber-50/90 p-4 text-sm text-amber-900 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
               {activeFormNote}
             </div>
           )}
 
-          <div className="rounded-[26px] border border-gray-100 bg-gray-50/70 p-4 shadow-inner dark:border-slate-700/80 dark:bg-slate-900/40 md:p-5">
-            <div className="mb-4 flex items-center justify-between gap-3 border-b border-gray-100 pb-4 dark:border-slate-700">
+          <div className="rounded-lg border border-stone-100 bg-stone-50/70 p-4  dark:border-stone-700/80 dark:bg-stone-900/40 md:p-5">
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-stone-100 pb-4 dark:border-stone-700">
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-white">Record Details</p>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm font-semibold text-stone-900 dark:text-white">Record Details</p>
+                <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
                   Complete the fields below before saving.
                 </p>
               </div>
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-gray-500 shadow-sm dark:bg-slate-800 dark:text-gray-300">
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-stone-500 shadow-sm dark:bg-stone-800 dark:text-stone-300">
                 {fields.length} field{fields.length === 1 ? '' : 's'}
               </span>
             </div>
@@ -360,10 +360,10 @@ const CrudResourcePage = ({
                     className={field.fullWidth ? 'md:col-span-2' : ''}
                   >
                     <div
-                      className={`rounded-2xl border bg-white/90 p-4 shadow-sm transition-all dark:bg-slate-800/85 ${
+                      className={`rounded-lg border bg-white/90 p-4 shadow-sm transition-all dark:bg-stone-800/85 ${
                         formErrors[field.name]
                           ? 'border-red-200 dark:border-red-900/40'
-                          : 'border-gray-100 dark:border-slate-700/70'
+                          : 'border-stone-100 dark:border-stone-700/70'
                       }`}
                     >
                       {field.type === 'select' ? (
@@ -392,7 +392,7 @@ const CrudResourcePage = ({
                       )}
 
                       {field.helpText && (
-                        <p className="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                        <p className="mt-2 text-xs leading-5 text-stone-500 dark:text-stone-400">
                           {field.helpText}
                         </p>
                       )}
@@ -403,8 +403,8 @@ const CrudResourcePage = ({
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-gray-100 pt-5 dark:border-slate-700 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex flex-col gap-3 border-t border-stone-100 pt-5 dark:border-stone-700 md:flex-row md:items-center md:justify-between">
+            <p className="text-sm text-stone-500 dark:text-stone-400">
               {editingRow ? 'Save to update the existing record.' : 'Save to create the new record.'}
             </p>
             <div className="flex justify-end gap-3">

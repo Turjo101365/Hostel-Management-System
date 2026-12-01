@@ -103,7 +103,7 @@ const buildMaintenancePayload = (values) => ({
 const Maintenance = () => (
   <CrudResourcePage
     title="Maintenance Tracker"
-    description="Create, update, and remove maintenance requests that stay in sync with MSSQL."
+    description="Repairs students have reported, and where each one stands."
     service={maintenanceService}
     columns={columns}
     fields={fields}
@@ -117,7 +117,7 @@ const Maintenance = () => (
     createTitle="Add Maintenance Request"
     editTitle="Edit Maintenance Request"
     searchPlaceholder="Search maintenance by room, issue type, status, or date..."
-    emptyMessage="No maintenance requests were found in the database."
+    emptyMessage="No repair requests. Nice."
     getDeleteMessage={(row) => `Delete maintenance request #${row.request_id} for Room ${row.room_number}?`}
   />
 )

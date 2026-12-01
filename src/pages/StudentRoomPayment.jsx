@@ -241,10 +241,10 @@ const StudentRoomPayment = () => {
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      <section className="rounded-[28px] bg-gradient-to-br from-slate-950 via-cyan-700 to-emerald-500 p-6 text-white shadow-xl lg:p-8">
+      <section className="rounded-lg bg-primary-dark p-6 text-white dark:bg-stone-900 lg:p-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-sm uppercase tracking-[0.2em] text-white/70">Student Checkout</p>
+            <p className="text-sm text-white/70">Student Checkout</p>
             <h1 className="mt-3 text-3xl font-bold lg:text-4xl">Secure Room Booking Payment</h1>
             <p className="mt-3 text-sm text-white/85 lg:text-base">
               Complete your payment to submit a room booking request for admin approval.
@@ -253,7 +253,7 @@ const StudentRoomPayment = () => {
 
           <Link
             to="/rooms"
-            className="inline-flex items-center gap-2 self-start rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-slate-900"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-stone-900"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Rooms
@@ -262,20 +262,20 @@ const StudentRoomPayment = () => {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.05fr,0.95fr]">
-        <Card title="Selected Room" subtitle="This room request will stay pending until an admin approves it" className="border-0 shadow-md">
+        <Card title="Selected Room" subtitle="This room request will stay pending until an admin approves it" className="">
           {loadingRoom ? (
             <div className="space-y-4">
-              <div className="h-52 rounded-2xl bg-gray-200 dark:bg-slate-700" />
-              <div className="h-5 w-40 rounded bg-gray-200 dark:bg-slate-700" />
-              <div className="h-4 w-64 rounded bg-gray-200 dark:bg-slate-700" />
+              <div className="h-52 rounded-lg bg-stone-200 dark:bg-stone-700" />
+              <div className="h-5 w-40 rounded bg-stone-200 dark:bg-stone-700" />
+              <div className="h-4 w-64 rounded bg-stone-200 dark:bg-stone-700" />
             </div>
           ) : roomError ? (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
               {roomError}
             </div>
           ) : room ? (
             <div className="space-y-4">
-              <div className="overflow-hidden rounded-2xl border border-gray-100 dark:border-slate-700">
+              <div className="overflow-hidden rounded-lg border border-stone-100 dark:border-stone-700">
                 <img
                   src={room.image}
                   alt={room.title}
@@ -285,21 +285,21 @@ const StudentRoomPayment = () => {
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{room.title}</h3>
+                <h3 className="text-xl font-bold text-stone-900 dark:text-white">{room.title}</h3>
                 <Badge variant={room.is_available ? 'success' : 'danger'}>
                   {room.availability_status || (room.is_available ? 'Available' : 'Unavailable')}
                 </Badge>
               </div>
 
-              <p className="text-sm text-gray-500 dark:text-gray-400">{room.capacity}</p>
-              <p className="text-sm leading-6 text-gray-600 dark:text-gray-300">{room.description}</p>
+              <p className="text-sm text-stone-500 dark:text-stone-400">{room.capacity}</p>
+              <p className="text-sm leading-6 text-stone-600 dark:text-stone-300">{room.description}</p>
 
-              <div className="rounded-2xl border border-cyan-100 bg-cyan-50 p-4 dark:border-cyan-900/30 dark:bg-cyan-950/20">
-                <p className="text-xs uppercase tracking-wide text-cyan-700 dark:text-cyan-300">Payable Amount</p>
-                <p className="mt-2 text-3xl font-bold text-cyan-900 dark:text-cyan-100">
+              <div className="rounded-lg border border-sky-100 bg-sky-50 p-4 dark:border-sky-900/30 dark:bg-sky-950/20">
+                <p className="text-xs text-sky-700 dark:text-sky-300">Payable Amount</p>
+                <p className="mt-2 text-3xl font-bold text-sky-900 dark:text-sky-100">
                   {formatCurrency(payableAmount)}
                 </p>
-                <p className="mt-1 text-xs text-cyan-700/80 dark:text-cyan-300/80">
+                <p className="mt-1 text-xs text-sky-700/80 dark:text-sky-300/80">
                   First payment is recorded immediately and reviewed with your booking request.
                 </p>
               </div>
@@ -307,7 +307,7 @@ const StudentRoomPayment = () => {
           ) : null}
         </Card>
 
-        <Card title="Card Payment" subtitle="Use your card credentials to submit this booking request" className="border-0 shadow-md">
+        <Card title="Card Payment" subtitle="Use your card credentials to submit this booking request" className="">
           <form className="space-y-4" onSubmit={handlePayNow}>
             <Input
               label="Cardholder Name"
@@ -316,7 +316,7 @@ const StudentRoomPayment = () => {
               value={formData.cardholderName}
               onChange={(event) => handleFieldChange('cardholderName', event.target.value)}
               error={errors.cardholderName}
-              icon={<ShieldCheck className="h-5 w-5 text-gray-400" />}
+              icon={<ShieldCheck className="h-5 w-5 text-stone-400" />}
             />
 
             <Input
@@ -326,7 +326,7 @@ const StudentRoomPayment = () => {
               value={formData.cardNumber}
               onChange={(event) => handleFieldChange('cardNumber', formatCardNumber(event.target.value))}
               error={errors.cardNumber}
-              icon={<CreditCard className="h-5 w-5 text-gray-400" />}
+              icon={<CreditCard className="h-5 w-5 text-stone-400" />}
             />
 
             <div className="grid gap-4 md:grid-cols-3">
@@ -358,12 +358,12 @@ const StudentRoomPayment = () => {
               />
             </div>
 
-            <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4 dark:border-slate-700 dark:bg-slate-900/50">
+            <div className="rounded-lg border border-stone-100 bg-stone-50 p-4 dark:border-stone-700 dark:bg-stone-900/50">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Detected card type</p>
+                <p className="text-sm font-medium text-stone-600 dark:text-stone-300">Detected card type</p>
                 <Badge variant="info">{cardBrand}</Badge>
               </div>
-              <div className="mt-3 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <div className="mt-3 flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
                 <Lock className="h-3.5 w-3.5" />
                 Encrypted mock checkout for frontend payment flow testing
               </div>
@@ -384,35 +384,35 @@ const StudentRoomPayment = () => {
       </div>
 
       {showSuccessModal && successPayload ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 px-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-emerald-400/30 bg-white p-6 shadow-2xl dark:bg-slate-900">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/75 px-4">
+          <div className="w-full max-w-2xl rounded-lg border border-emerald-400/30 bg-white p-6 shadow-2xl dark:bg-stone-900">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
                 <BadgeCheck className="h-7 w-7" />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-emerald-600 dark:text-emerald-300">Booking Complete</p>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Request Submitted</h3>
+                <p className="text-xs text-emerald-600 dark:text-emerald-300">Booking Complete</p>
+                <h3 className="text-2xl font-bold text-stone-900 dark:text-white">Request Submitted</h3>
               </div>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-gray-200 p-4 dark:border-slate-700">
-              <p className="text-sm text-gray-500 dark:text-gray-400">Requested Room</p>
-              <p className="mt-2 text-xl font-semibold text-gray-900 dark:text-white">
+            <div className="mt-6 rounded-lg border border-stone-200 p-4 dark:border-stone-700">
+              <p className="text-sm text-stone-500 dark:text-stone-400">Requested Room</p>
+              <p className="mt-2 text-xl font-semibold text-stone-900 dark:text-white">
                 {successPayload.room?.requested?.title || 'Selected room'}{' '}
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                <span className="text-sm font-medium text-stone-500 dark:text-stone-400">
                   ({successPayload.bookingStatus || 'Pending'})
                 </span>
               </p>
-              <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+              <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">
                 Payment recorded: {formatCurrency(successPayload.payment?.amount)} - {successPayload.paymentMethod || 'Card payment'}
               </p>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                 Final completion is shown after both booking and payment are approved by admin.
               </p>
             </div>
 
-            <p className="mt-4 text-sm text-gray-600 dark:text-gray-300">
+            <p className="mt-4 text-sm text-stone-600 dark:text-stone-300">
               Redirecting to your dashboard in {redirectCountdown} second{redirectCountdown === 1 ? '' : 's'}.
             </p>
 

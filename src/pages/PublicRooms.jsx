@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, BedDouble, Building2, ShieldCheck, Sparkles, Users } from 'lucide-react'
-import AnimatedBackdrop from '../components/layout/AnimatedBackdrop'
+import { ArrowRight, BedDouble, Building2, Users } from 'lucide-react'
 import PublicNavbar from '../components/layout/PublicNavbar'
 import Footer from '../components/layout/Footer'
 import { getApiErrorMessage } from '../services/api'
@@ -103,198 +102,168 @@ const PublicRooms = () => {
     roomCategories.find((category) => category.value === selectedCategory)?.label || 'Single Room'
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <AnimatedBackdrop variant="public" />
+    <div className="min-h-screen bg-paper text-ink transition-colors dark:bg-stone-950 dark:text-stone-100">
+      <PublicNavbar />
 
-      <div className="relative z-10">
-        <PublicNavbar />
+      <main>
+        <section className="mx-auto max-w-6xl px-4 pb-14 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+          <p className="text-sm font-medium text-amber-700 dark:text-amber-400">Rooms</p>
+          <h2 className="mt-5 max-w-3xl font-serif text-[2.4rem] font-medium leading-[1.1] tracking-tight text-ink dark:text-stone-50 sm:text-6xl">
+            Find a room that suits how you live.
+          </h2>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-600 dark:text-stone-400">
+            Pick a room type below to see what’s free right now. Open any room for photos, rent and booking.
+          </p>
+        </section>
 
-        <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <section className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-200">
-                <Sparkles className="h-4 w-4" />
-                Public Rooms Page
-              </div>
-
-              <h2 className="mt-6 text-4xl font-black tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
-                Explore the main room options available in HostelMS.
-              </h2>
-
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                This page gives visitors a simple overview of the main room categories. Admins can manage the
-                actual room data inside the dashboard, while this public page helps users understand the available
-                accommodation styles before signing in.
-              </p>
-
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-6 py-3 text-base font-semibold text-slate-950 transition hover:bg-cyan-400"
-                >
-                  Register Now
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 px-6 py-3 text-base font-semibold text-slate-800 transition hover:border-cyan-400/50 hover:bg-white/70 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
-                >
-                  Contact Hostel Team
-                </Link>
-              </div>
-            </div>
-
-            <div className="rounded-[2rem] border border-slate-200 bg-white/80 p-6 shadow-2xl shadow-cyan-100/60 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-cyan-950/20">
-              <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50/90 p-6 dark:border-white/10 dark:bg-slate-900/80">
+        <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 border-y border-stone-200 py-8 dark:border-stone-800 md:grid-cols-3 md:gap-0 md:divide-x md:divide-stone-200 dark:md:divide-stone-800">
+            {roomTypes.map(({ name, description, capacity, highlight, icon: Icon }, index) => (
+              <div key={name} className={index === 0 ? 'md:pr-8' : 'md:px-8'}>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
-                    <ShieldCheck className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">Room Highlights</p>
-                    <h3 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">Why it works</h3>
-                  </div>
+                  <Icon className="h-5 w-5 text-amber-700 dark:text-amber-400" strokeWidth={1.6} />
+                  <h3 className="text-lg font-semibold text-ink dark:text-stone-100">{name}</h3>
                 </div>
-
-                <div className="mt-8 space-y-4">
-                  {features.map((feature) => (
-                    <div key={feature} className="rounded-2xl border border-slate-200 bg-white/80 p-4 dark:border-white/10 dark:bg-slate-950/70">
-                      <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{feature}</p>
-                    </div>
-                  ))}
-                </div>
+                <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">{description}</p>
+                <p className="mt-3 text-sm text-stone-500 dark:text-stone-500">
+                  {capacity} · {highlight}
+                </p>
               </div>
-            </div>
-          </section>
-
-          <section className="mt-20 grid gap-6 md:grid-cols-3">
-            {roomTypes.map(({ name, subtitle, description, capacity, highlight, accent, icon: Icon }) => (
-              <article
-                key={name}
-                className="rounded-[1.75rem] border border-slate-200 bg-white/80 p-6 shadow-lg shadow-slate-200/60 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-slate-950/20"
-              >
-                <div className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl border ${accent}`}>
-                  <Icon className="h-6 w-6" />
-                </div>
-                <p className="mt-5 text-sm uppercase tracking-[0.35em] text-slate-500 dark:text-slate-400">{subtitle}</p>
-                <h3 className="mt-3 text-2xl font-semibold text-slate-900 dark:text-white">{name}</h3>
-                <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">{description}</p>
-
-                <div className="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-100/90 px-4 py-3 dark:border-white/10 dark:bg-slate-950/70">
-                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{capacity}</span>
-                  <span className="text-xs uppercase tracking-[0.25em] text-cyan-600 dark:text-cyan-300">{highlight}</span>
-                </div>
-              </article>
             ))}
-          </section>
+          </div>
+        </section>
 
-          <section className="mt-20">
-            <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-sm uppercase tracking-[0.35em] text-cyan-600 dark:text-cyan-300">Room Gallery</p>
-                <h3 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-                  Browse room cards by category.
-                </h3>
-              </div>
-              <p className="max-w-2xl text-sm leading-7 text-slate-500 dark:text-slate-400">
-                Choose a category and the cards are now fetched live from backend with real availability status.
-              </p>
-            </div>
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h3 className="font-serif text-3xl font-medium leading-tight text-ink dark:text-stone-50">
+              {selectedCategoryLabel}s available
+            </h3>
 
-            <div className="mb-8 max-w-sm">
-              <label htmlFor="room-category" className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Room Category
-              </label>
-              <select
-                id="room-category"
-                value={selectedCategory}
-                onChange={(event) => setSelectedCategory(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-cyan-500/30 bg-slate-900 px-4 py-3 text-sm font-medium text-slate-100 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-500/30"
-              >
-                {roomCategories.map((category) => (
-                  <option key={category.value} value={category.value}>
+            <div role="tablist" aria-label="Room category" className="flex flex-wrap gap-2">
+              {roomCategories.map((category) => {
+                const active = category.value === selectedCategory
+                return (
+                  <button
+                    key={category.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedCategory(category.value)}
+                    className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                      active
+                        ? 'border-ink bg-ink text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950'
+                        : 'border-stone-300 text-stone-700 hover:border-ink dark:border-stone-700 dark:text-stone-300 dark:hover:border-stone-400'
+                    }`}
+                  >
                     {category.label}
-                  </option>
-                ))}
-              </select>
+                  </button>
+                )
+              })}
             </div>
+          </div>
 
-            <div className="mb-6">
-              <h4 className="text-xl font-semibold text-slate-900 dark:text-white">{selectedCategoryLabel} Options</h4>
-            </div>
-
+          <div className="mt-10">
             {loadingRooms && (
-              <div className="rounded-2xl border border-cyan-500/20 bg-slate-900/70 p-8 text-center text-sm text-slate-300">
-                Loading room cards...
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2].map((key) => (
+                  <div key={key} className="animate-pulse">
+                    <div className="h-56 rounded-lg bg-stone-200 dark:bg-stone-800" />
+                    <div className="mt-4 h-4 w-2/3 rounded bg-stone-200 dark:bg-stone-800" />
+                    <div className="mt-2 h-4 w-1/3 rounded bg-stone-200 dark:bg-stone-800" />
+                  </div>
+                ))}
               </div>
             )}
 
             {!loadingRooms && roomsError && (
-              <div className="rounded-2xl border border-red-500/30 bg-red-950/20 p-6 text-sm text-red-300">
-                {roomsError}
+              <div className="rounded-lg border border-stone-200 bg-white p-8 dark:border-stone-800 dark:bg-stone-900/60">
+                <p className="font-serif text-xl text-ink dark:text-stone-100">We couldn’t load the rooms just now.</p>
+                <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
+                  Please try again in a little while, or{' '}
+                  <Link to="/contact" className="font-medium text-primary underline underline-offset-2 dark:text-amber-400">
+                    ask the office
+                  </Link>{' '}
+                  what’s free.
+                </p>
               </div>
             )}
 
             {!loadingRooms && !roomsError && rooms.length === 0 && (
-              <div className="rounded-2xl border border-slate-300/20 bg-slate-900/60 p-6 text-sm text-slate-300">
-                No rooms found for this category right now.
+              <div className="rounded-lg border border-stone-200 bg-white p-8 dark:border-stone-800 dark:bg-stone-900/60">
+                <p className="font-serif text-xl text-ink dark:text-stone-100">Nothing free in this category right now.</p>
+                <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">Try another room type, or check back soon.</p>
               </div>
             )}
 
             {!loadingRooms && !roomsError && rooms.length > 0 && (
-              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {rooms.map((room) => {
                   const isAvailable = Boolean(room.is_available)
                   const availabilityLabel = room.availability_status || (isAvailable ? 'Available' : 'Unavailable')
 
                   return (
-                    <article
-                      key={room.id}
-                      className="group overflow-hidden rounded-[1.6rem] border border-cyan-500/20 bg-slate-900/85 shadow-xl shadow-slate-950/40 backdrop-blur"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/rooms/${room.id}`)}
-                        className="block w-full text-left"
-                      >
-                        <div className="overflow-hidden rounded-t-[1.6rem]">
+                    <article key={room.id} className="group">
+                      <button type="button" onClick={() => navigate(`/rooms/${room.id}`)} className="block w-full text-left">
+                        <div className="relative overflow-hidden rounded-lg">
                           <img
                             src={room.image}
                             alt={room.title}
                             loading="lazy"
                             onError={handleRoomImageError}
-                            className="h-56 w-full object-cover transition duration-700 group-hover:scale-105"
+                            className="h-60 w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                           />
+                          <span
+                            className={`absolute left-3 top-3 rounded px-2.5 py-1 text-xs font-medium ${
+                              isAvailable
+                                ? 'bg-white/95 text-emerald-700 dark:bg-stone-950/90 dark:text-emerald-400'
+                                : 'bg-white/95 text-rose-700 dark:bg-stone-950/90 dark:text-rose-400'
+                            }`}
+                          >
+                            {availabilityLabel}
+                          </span>
                         </div>
-                        <div className="p-5">
-                          <div className="flex items-start justify-between gap-3">
-                            <h4 className="text-xl font-semibold text-white">{room.title}</h4>
-                            <span
-                              className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
-                                isAvailable
-                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                                  : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
-                              }`}
-                            >
-                              {availabilityLabel}
-                            </span>
+                        <div className="mt-4 flex items-start justify-between gap-4">
+                          <div>
+                            <h4 className="text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4 dark:text-stone-100">
+                              {room.title}
+                            </h4>
+                            <p className="mt-0.5 text-sm text-stone-500 dark:text-stone-400">{room.capacity}</p>
                           </div>
-                          <p className="mt-2 text-sm text-slate-300">{room.capacity}</p>
-                          <p className="mt-3 text-base font-semibold text-cyan-300">{room.price_range}</p>
-                          <p className="mt-3 text-sm leading-7 text-slate-400">{room.description}</p>
-                          <p className="mt-4 text-sm font-medium text-cyan-300">Click to view details</p>
+                          <p className="shrink-0 text-sm font-semibold text-ink dark:text-stone-100">{room.price_range}</p>
                         </div>
+                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">{room.description}</p>
                       </button>
                     </article>
                   )
                 })}
               </div>
             )}
-          </section>
-        </main>
+          </div>
+        </section>
 
-        <Footer variant="public" />
-      </div>
+        <section className="bg-primary-dark text-stone-100 dark:bg-stone-900">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+            <div>
+              <h3 className="font-serif text-3xl font-medium text-white">Found one you like?</h3>
+              <p className="mt-2 text-stone-300">Create a student account and send a booking request in a couple of minutes.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                to="/student/register"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-primary-dark transition hover:bg-amber-100"
+              >
+                Create student account
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/contact" className="text-sm font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                Ask a question
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer variant="public" />
     </div>
   )
 }

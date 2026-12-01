@@ -10,7 +10,7 @@ const toneClasses = {
   amber: 'bg-amber-50 text-amber-900 border-amber-100 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900/40',
   emerald: 'bg-emerald-50 text-emerald-900 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-100 dark:border-emerald-900/40',
   rose: 'bg-rose-50 text-rose-900 border-rose-100 dark:bg-rose-950/30 dark:text-rose-100 dark:border-rose-900/40',
-  violet: 'bg-violet-50 text-violet-900 border-violet-100 dark:bg-violet-950/30 dark:text-violet-100 dark:border-violet-900/40',
+  violet: 'bg-amber-50 text-amber-900 border-amber-100 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900/40',
 }
 
 const ResourcePage = ({
@@ -52,8 +52,8 @@ const ResourcePage = ({
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{title}</h2>
-          <p className="mt-1 text-gray-500 dark:text-gray-400">{description}</p>
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">{title}</h2>
+          <p className="mt-1 text-stone-500 dark:text-stone-400">{description}</p>
         </div>
 
         <Button variant="outline" onClick={loadRows}>
@@ -67,7 +67,7 @@ const ResourcePage = ({
           {metrics.map((metric) => (
             <div
               key={metric.label}
-              className={`rounded-2xl border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
+              className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
             >
               <p className="text-sm font-medium opacity-80">{metric.label}</p>
               <p className="mt-3 text-3xl font-bold">{metric.value}</p>

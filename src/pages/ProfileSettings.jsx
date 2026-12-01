@@ -89,8 +89,8 @@ const ProfileSettings = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-6 animate-fadeIn">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Profile Settings</h2>
-        <p className="mt-1 text-gray-500 dark:text-gray-400">
+        <h2 className="text-2xl font-bold text-stone-900 dark:text-white">Profile Settings</h2>
+        <p className="mt-1 text-stone-500 dark:text-stone-400">
           {isStudent
             ? 'Update the student account details stored in the Students table.'
             : 'Update the admin name and phone number stored in the Users table.'}
@@ -98,7 +98,7 @@ const ProfileSettings = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr,0.85fr]">
-        <Card className="border-0 shadow-md">
+        <Card className="">
           <form className="space-y-5" onSubmit={handleSubmit}>
             <Input
               label={isStudent ? 'Student Name' : 'Admin Name'}
@@ -107,7 +107,7 @@ const ProfileSettings = () => {
               onChange={handleChange}
               error={errors.name}
               placeholder={isStudent ? 'Enter student name' : 'Enter admin name'}
-              icon={<User className="h-5 w-5 text-gray-400" />}
+              icon={<User className="h-5 w-5 text-stone-400" />}
             />
 
             <Input
@@ -117,7 +117,7 @@ const ProfileSettings = () => {
               onChange={handleChange}
               error={errors.phoneNumber}
               placeholder="Enter phone number"
-              icon={<Phone className="h-5 w-5 text-gray-400" />}
+              icon={<Phone className="h-5 w-5 text-stone-400" />}
             />
 
             {isStudent ? (
@@ -128,11 +128,11 @@ const ProfileSettings = () => {
                 onChange={handleChange}
                 error={errors.guardianContact}
                 placeholder="Enter guardian phone number"
-                icon={<ShieldCheck className="h-5 w-5 text-gray-400" />}
+                icon={<ShieldCheck className="h-5 w-5 text-stone-400" />}
               />
             ) : null}
 
-            <div className="flex justify-end border-t border-gray-100 pt-4 dark:border-slate-700">
+            <div className="flex justify-end border-t border-stone-100 pt-4 dark:border-stone-700">
               <Button type="submit" loading={saving}>
                 <Save className="mr-2 h-4 w-4" />
                 Save Profile
@@ -144,43 +144,43 @@ const ProfileSettings = () => {
         <Card
           title={isStudent ? 'Student Details' : 'Admin Details'}
           subtitle="Current account information"
-          className="border-0 shadow-md"
+          className=""
         >
           <div className="space-y-4">
-            <div className="rounded-2xl bg-sky-50 p-4 dark:bg-sky-950/30">
-              <p className="text-xs uppercase tracking-wide text-sky-700 dark:text-sky-300">Email</p>
+            <div className="rounded-lg bg-sky-50 p-4 dark:bg-sky-950/30">
+              <p className="text-xs text-sky-700 dark:text-sky-300">Email</p>
               <div className="mt-2 flex items-center gap-2 text-sm font-medium text-sky-950 dark:text-sky-100">
                 <Mail className="h-4 w-4" />
                 {user?.email || '-'}
               </div>
             </div>
 
-            <div className="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
-              <p className="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Saved Name</p>
+            <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-950/30">
+              <p className="text-xs text-emerald-700 dark:text-emerald-300">Saved Name</p>
               <p className="mt-2 text-lg font-semibold text-emerald-950 dark:text-emerald-100">
                 {user?.name || (isStudent ? 'Student' : 'Administrator')}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-amber-50 p-4 dark:bg-amber-950/30">
-              <p className="text-xs uppercase tracking-wide text-amber-700 dark:text-amber-300">Saved Phone</p>
+            <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
+              <p className="text-xs text-amber-700 dark:text-amber-300">Saved Phone</p>
               <p className="mt-2 text-lg font-semibold text-amber-950 dark:text-amber-100">
                 {user?.phoneNumber || 'Not added yet'}
               </p>
             </div>
 
             {isStudent ? (
-              <div className="rounded-2xl bg-violet-50 p-4 dark:bg-violet-950/30">
-                <p className="text-xs uppercase tracking-wide text-violet-700 dark:text-violet-300">Guardian Contact</p>
-                <p className="mt-2 text-lg font-semibold text-violet-950 dark:text-violet-100">
+              <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
+                <p className="text-xs text-amber-700 dark:text-amber-300">Guardian Contact</p>
+                <p className="mt-2 text-lg font-semibold text-amber-950 dark:text-amber-100">
                   {user?.guardianContact || 'Not added yet'}
                 </p>
               </div>
             ) : null}
 
-            <div className="rounded-2xl bg-gray-50 p-4 dark:bg-slate-700/50">
-              <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Last Login</p>
-              <p className="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+            <div className="rounded-lg bg-stone-50 p-4 dark:bg-stone-700/50">
+              <p className="text-xs text-stone-500 dark:text-stone-400">Last Login</p>
+              <p className="mt-2 text-sm font-medium text-stone-900 dark:text-white">
                 {user?.lastLogin ? formatDateTime(user.lastLogin) : 'Not available'}
               </p>
             </div>

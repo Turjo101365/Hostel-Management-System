@@ -145,7 +145,7 @@ const buildStudentPayload = (values) => ({
 const Students = () => (
   <CrudResourcePage
     title="Student Directory"
-    description="Full student profile records with live room and payment context from backend."
+    description="Everyone living in the hostel, with their room and payment details."
     service={studentsService}
     columns={columns}
     fields={fields}
@@ -159,7 +159,7 @@ const Students = () => (
     createTitle="Add Student"
     editTitle="Edit Student"
     searchPlaceholder="Search students by ID, name, email, phone, room, block, or payment..."
-    emptyMessage="No students were found in the database."
+    emptyMessage="No students yet."
     getDeleteMessage={(row) => `Delete ${row.name}? Related booking, payment, leave, and roommate records for this student will also be removed.`}
   />
 )

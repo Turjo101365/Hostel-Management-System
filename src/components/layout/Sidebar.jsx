@@ -62,34 +62,35 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       {/* Mobile overlay */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 z-40 bg-stone-950/40 lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
       
       {/* Sidebar */}
-      <aside className={`fixed top-0 left-0 z-50 h-full w-64 bg-primary dark:bg-slate-900 transform transition-transform duration-300 lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex items-center justify-between h-16 px-4 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-lg">
-              <Home className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <span className="text-lg font-bold text-white">HostelMS</span>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-white/60">
-                {isStudent ? 'Student Portal' : 'Admin Portal'}
+      <aside className={`fixed top-0 left-0 z-50 flex h-full w-64 flex-col border-r border-stone-200 bg-white transform transition-transform duration-300 dark:border-stone-800 dark:bg-stone-900 lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex h-16 items-center justify-between border-b border-stone-200 px-5 dark:border-stone-800">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-white dark:bg-amber-400 dark:text-stone-950">
+              <Home className="h-5 w-5" strokeWidth={1.8} />
+            </span>
+            <div className="leading-tight">
+              <span className="font-serif text-lg font-semibold text-ink dark:text-stone-50">HostelMS</span>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                {isStudent ? 'Student portal' : user?.role === 'SuperAdmin' ? 'Super admin' : 'Admin'}
               </p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => setIsOpen(false)}
-            className="lg:hidden p-2 hover:bg-white/10 rounded-lg"
+            className="rounded-md p-2 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 lg:hidden"
+            aria-label="Close menu"
           >
-            <X className="w-5 h-5 text-white" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="p-4 space-y-1 overflow-y-auto h-[calc(100vh-64px)]">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
@@ -97,14 +98,14 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
               end={item.end}
               onClick={() => setIsOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                `relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-white text-primary dark:bg-blue-500 dark:text-white'
-                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                    ? 'bg-stone-100 text-ink before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-amber-500 dark:bg-stone-800 dark:text-white dark:before:bg-amber-400'
+                    : 'text-stone-600 hover:bg-stone-50 hover:text-ink dark:text-stone-400 dark:hover:bg-stone-800/60 dark:hover:text-white'
                 }`
               }
             >
-              <item.icon className="w-5 h-5" />
+              <item.icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
               {item.label}
             </NavLink>
           ))}

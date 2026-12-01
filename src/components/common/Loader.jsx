@@ -7,7 +7,7 @@ const Loader = ({ size = 'md', className = '' }) => {
 
   return (
     <div className={`flex items-center justify-center ${className}`}>
-      <div className={`${sizes[size]} border-3 border-gray-200 border-t-primary dark:border-t-blue-500 rounded-full animate-spin`} />
+      <div className={`${sizes[size]} border-3 border-stone-200 border-t-primary dark:border-t-sky-500 rounded-full animate-spin`} />
     </div>
   )
 }
@@ -15,7 +15,7 @@ const Loader = ({ size = 'md', className = '' }) => {
 export const TableLoader = () => (
   <div className="animate-pulse space-y-4 p-4">
     {[...Array(5)].map((_, i) => (
-      <div key={i} className="h-12 bg-gray-200 dark:bg-slate-700 rounded" />
+      <div key={i} className="h-12 bg-stone-200 dark:bg-stone-700 rounded" />
     ))}
   </div>
 )

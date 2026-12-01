@@ -107,7 +107,7 @@ const Payments = () => {
     { header: 'Payment ID', key: 'payment_id', sortable: true },
     { header: 'Booking ID', key: 'booking_id', sortable: true },
     { header: 'Booking Status', key: 'booking_status', sortable: true, render: (row) => (
-        <span className="text-sm text-gray-700 dark:text-gray-200">
+        <span className="text-sm text-stone-700 dark:text-stone-200">
           {row.booking_status || 'Pending'}
         </span>
       ) },
@@ -117,7 +117,7 @@ const Payments = () => {
     { header: 'Room Request', key: 'room_title', sortable: true, render: (row) => (
         <div>
           <p className="font-medium">{row.room_title || '-'}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{row.room_category || '-'}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 capitalize">{row.room_category || '-'}</p>
         </div>
       ) },
     { header: 'Student', key: 'student_name', sortable: true },
@@ -128,7 +128,7 @@ const Payments = () => {
       render: (row) => (
         <div>
           <p className="font-semibold">{formatCurrency(row.amount)}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-stone-500 dark:text-stone-400">
             {row.card_brand || 'Card'} {row.card_last4 ? `ending ${row.card_last4}` : ''}
           </p>
         </div>
@@ -162,7 +162,7 @@ const Payments = () => {
         return (
           <div>
             <p>{verificationText}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-stone-500 dark:text-stone-400">
               {row.verified_at ? formatDateTime(row.verified_at) : 'Not verified yet'}
             </p>
           </div>
@@ -197,7 +197,7 @@ const Payments = () => {
             </Button>
           </div>
         ) : (
-          <span className="text-xs text-gray-500 dark:text-gray-400">No action needed</span>
+          <span className="text-xs text-stone-500 dark:text-stone-400">No action needed</span>
         )
       },
     },
@@ -209,8 +209,8 @@ const Payments = () => {
     <div className="space-y-6 animate-fadeIn">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Payment Requests</h2>
-          <p className="mt-1 text-gray-500 dark:text-gray-400">
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">Payment Requests</h2>
+          <p className="mt-1 text-stone-500 dark:text-stone-400">
             Verify student payments here. Booking is completed for students only after both booking and payment are approved.
           </p>
         </div>
@@ -225,7 +225,7 @@ const Payments = () => {
         {metrics.map((metric) => (
           <div
             key={metric.label}
-            className={`rounded-2xl border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
+            className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
           >
             <p className="text-sm font-medium opacity-80">{metric.label}</p>
             <p className="mt-3 text-3xl font-bold">{metric.value}</p>

@@ -7,7 +7,7 @@
   --primary-light: #2D5A8A;
   --secondary: #F59E0B;
   --accent: #10B981;
-  --background: #F8FAFC;
+  --background: #F7F4EE;
   --surface: #FFFFFF;
   --text-primary: #1E293B;
   --text-secondary: #64748B;
@@ -19,7 +19,7 @@
 
 .dark {
   --primary: #3B82F6;
-  --background: #0F172A;
+  --background: #0C0A09;
   --surface: #1E293B;
   --text-primary: #F1F5F9;
   --text-secondary: #94A3B8;
@@ -40,7 +40,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
 /* Custom scrollbar */
@@ -317,4 +317,29 @@ h1, h2, h3, h4, h5, h6 {
 
 .dark .badge-info {
   @apply bg-blue-900 text-blue-200;
+}
+
+/* Auth pages: calmer form controls scoped to AuthShell */
+.auth-form label {
+  @apply text-stone-700 dark:text-stone-300;
+}
+
+.auth-form input:not([type='checkbox']) {
+  @apply rounded-md border border-stone-300 bg-white py-3 text-ink shadow-none placeholder:text-stone-400 hover:border-stone-400 focus:border-primary focus:ring-1 focus:ring-primary;
+}
+
+.dark .auth-form input:not([type='checkbox']) {
+  @apply border-stone-700 bg-stone-900 text-stone-100 placeholder:text-stone-500 hover:border-stone-500 focus:border-amber-400 focus:ring-amber-400;
+}
+
+.auth-form button[type='submit'] {
+  @apply rounded-full bg-primary py-3 text-sm font-semibold text-white hover:bg-primary-dark focus:ring-primary;
+}
+
+.dark .auth-form button[type='submit'] {
+  @apply bg-amber-400 text-stone-950 hover:bg-amber-300 focus:ring-amber-400 focus:ring-offset-stone-950;
+}
+
+.auth-form a {
+  @apply text-primary dark:text-amber-400;
 }
