@@ -129,14 +129,14 @@ const StudentDashboard = () => {
   )
 
   const summaryCards = [
-    { label: 'Payment Records', value: summary.paymentRecords || 0, note: 'Payments on your account', icon: CreditCard },
-    { label: 'Total Paid', value: formatCurrency(summary.totalPaid), note: 'Paid so far', icon: BadgeCheck },
+    { label: 'Payments', value: summary.paymentRecords || 0, note: 'Payments on your account', icon: CreditCard },
+    { label: 'Total paid', value: formatCurrency(summary.totalPaid), note: 'Paid so far', icon: BadgeCheck },
     {
-      label: 'Booking Requests',
+      label: 'Booking requests',
       value: summary.bookingRequests || recentRoomBookings.length,
       note: (summary.pendingBookings || pendingBookingCount)
         ? `${summary.pendingBookings || pendingBookingCount} booking + ${pendingPaymentCount} payment pending`
-        : 'Track your room booking requests',
+        : 'Sent so far',
       icon: ClipboardList,
     },
   ]
@@ -215,44 +215,29 @@ const StudentDashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr,0.95fr]">
-        <Card title="My Profile" subtitle="Student account information">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg bg-sky-50 p-4 dark:bg-sky-950/30">
-              <p className="text-xs text-sky-700 dark:text-sky-300">Email</p>
-              <p className="mt-2 text-sm font-semibold text-sky-950 dark:text-sky-100">
-                {profile.email || 'Not available'}
-              </p>
-            </div>
-            <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-950/30">
-              <p className="text-xs text-emerald-700 dark:text-emerald-300">Phone</p>
-              <p className="mt-2 text-sm font-semibold text-emerald-950 dark:text-emerald-100">
-                {profile.phone_number || 'Not added yet'}
-              </p>
-            </div>
-            <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
-              <p className="text-xs text-amber-700 dark:text-amber-300">Guardian Contact</p>
-              <p className="mt-2 text-sm font-semibold text-amber-950 dark:text-amber-100">
-                {profile.guardian_contact || 'Not added yet'}
-              </p>
-            </div>
-            <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
-              <p className="text-xs text-amber-700 dark:text-amber-300">Room Status</p>
-              <p className="mt-2 text-sm font-semibold text-amber-950 dark:text-amber-100">
-                {hasAssignedRoom
-                  ? `Room ${profile.room_number} - ${profile.block_name || 'Block pending'}`
-                  : 'Pending room assignment'}
-              </p>
-            </div>
-          </div>
+        <Card title="Your details" action={<Link to="/student/profile" className="text-sm text-primary hover:underline dark:text-amber-400">Edit</Link>}>
+          <dl className="divide-y divide-stone-200 text-sm dark:divide-stone-800">
+            {[
+              ['Email', profile.email || '—'],
+              ['Phone', profile.phone_number || 'Not added yet'],
+              ['Guardian', profile.guardian_contact || 'Not added yet'],
+              ['Room', hasAssignedRoom ? `Room ${profile.room_number} · ${profile.block_name || 'Block pending'}` : 'Not assigned yet'],
+            ].map(([term, detail]) => (
+              <div key={term} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                <dt className="text-stone-500 dark:text-stone-400">{term}</dt>
+                <dd className="text-right font-medium text-ink dark:text-stone-100">{detail}</dd>
+              </div>
+            ))}
+          </dl>
         </Card>
 
-        <Card title="Room Allocation" subtitle="Your current accommodation details">
+        <Card title="Your room">
           {hasAssignedRoom ? (
             <div className="space-y-4">
-              <div className="rounded-lg bg-stone-50 p-4 dark:bg-stone-700/50">
+              <div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300">
-                    <BedDouble className="h-6 w-6" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-md bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+                    <BedDouble className="h-5 w-5" strokeWidth={1.6} />
                   </div>
                   <div>
                     <p className="font-semibold text-stone-900 dark:text-white">Room {profile.room_number}</p>
@@ -263,22 +248,11 @@ const StudentDashboard = () => {
                 </div>
               </div>
 
-              <div className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-950/30">
-                  <p className="text-xs text-emerald-700 dark:text-emerald-300">Capacity</p>
-                  <p className="mt-2 text-2xl font-bold text-emerald-950 dark:text-emerald-100">
-                    {profile.room_capacity || 0}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
-                  <p className="text-xs text-amber-700 dark:text-amber-300">Current Occupancy</p>
-                  <p className="mt-2 text-2xl font-bold text-amber-950 dark:text-amber-100">
-                    {profile.current_occupancy || 0}
-                  </p>
-                </div>
-              </div>
+              <p className="text-sm text-stone-600 dark:text-stone-400">
+                {profile.current_occupancy || 0} of {profile.room_capacity || 0} beds taken
+              </p>
 
-              <div className="rounded-lg border border-stone-200 bg-white/80 p-4 dark:border-stone-700 dark:bg-stone-900/40">
+              <div className="border-t border-stone-200 pt-4 dark:border-stone-800">
                 <p className="text-xs text-stone-500 dark:text-stone-400">Roommates</p>
                 {roommateProfiles.length === 0 ? (
                   <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
@@ -309,63 +283,50 @@ const StudentDashboard = () => {
         </Card>
       </div>
 
-      <Card title="Recent Bookings" subtitle="Your room booking activity and allocations">
+      <Card title="Your bookings">
         {bookings.length === 0 ? (
           <div className="rounded-lg border border-dashed border-stone-200 p-6 text-center dark:border-stone-700">
-            <p className="text-sm text-stone-500 dark:text-stone-400">No room booking requests found yet. Submit a room payment request to see it here.</p>
+            <p className="font-serif text-lg text-ink dark:text-stone-100">No bookings yet.</p>
+            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Pick a room and pay the first month to send a request.</p>
             <Link
               to="/rooms"
-              className="mt-4 inline-flex items-center justify-center rounded-lg border border-stone-300 bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-900 transition hover:bg-stone-200 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
+              className="mt-4 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark dark:bg-amber-400 dark:text-stone-950"
             >
-              Browse Available Rooms
+              Find a room
             </Link>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="divide-y divide-stone-200 dark:divide-stone-800">
             {bookings.slice(0, 5).map((booking) => (
-              <div key={booking.booking_transaction_id} className="rounded-lg border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-700 dark:bg-stone-900/80">
+              <div key={booking.booking_transaction_id} className="py-4 first:pt-0">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold text-stone-900 dark:text-white">{booking.requested_room_name || 'Booked room'}</p>
                     <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                      Allocated Room {booking.allocated_room_number || 'Pending'} - {booking.allocated_block_name || 'Block pending'}
+                      {booking.allocated_room_number ? `Room ${booking.allocated_room_number} · ${booking.allocated_block_name || 'Block pending'}` : 'Room not assigned yet'}
+                      {' · '}{formatCurrency(booking.amount)} · {formatDateTime(booking.booked_at)}
                     </p>
                   </div>
                   <Badge variant={getBookingBadgeVariant(booking.status)}>
                     {booking.status}
                   </Badge>
                 </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg bg-stone-50 p-3 dark:bg-stone-800">
-                    <p className="text-xs text-stone-500 dark:text-stone-400">Amount</p>
-                    <p className="mt-1 text-lg font-semibold text-stone-900 dark:text-white">{formatCurrency(booking.amount)}</p>
-                  </div>
-                  <div className="rounded-lg bg-stone-50 p-3 dark:bg-stone-800">
-                    <p className="text-xs text-stone-500 dark:text-stone-400">Booked On</p>
-                    <p className="mt-1 text-lg font-semibold text-stone-900 dark:text-white">{formatDateTime(booking.booked_at)}</p>
-                  </div>
-                </div>
               </div>
             ))}
-            <Link
-              to="/rooms"
-              className="mt-4 inline-flex items-center justify-center rounded-lg border border-stone-300 bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-900 transition hover:bg-stone-200 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
-            >
-              Browse rooms
-            </Link>
           </div>
         )}
       </Card>
 
-      <Card title="Room Booking Requests" subtitle="Your latest room booking activity">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <Card title="Requests in progress">
         <div className="space-y-3">
           {recentRoomBookings.length === 0 ? (
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              You have not submitted any room booking requests yet.
+              Nothing waiting for approval.
             </p>
           ) : (
             recentRoomBookings.map((booking) => (
-              <div key={booking.booking_id} className="rounded-lg bg-stone-50 p-4 dark:bg-stone-700/50">
+              <div key={booking.booking_id} className="border-b border-stone-200 pb-3 last:border-0 last:pb-0 dark:border-stone-800">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                   <div className="flex-1">
                     <p className="font-semibold text-stone-900 dark:text-white">{booking.room_name || booking.room_title}</p>
@@ -408,13 +369,13 @@ const StudentDashboard = () => {
         </div>
       </Card>
 
-      <Card title="Recent Payments" subtitle="Latest payment history for your account">
+      <Card title="Payments">
         <div className="space-y-3">
           {recentPayments.length === 0 ? (
-            <p className="text-sm text-stone-500 dark:text-stone-400">No payment records are available yet.</p>
+            <p className="text-sm text-stone-500 dark:text-stone-400">No payments yet.</p>
           ) : (
             recentPayments.map((payment) => (
-              <div key={payment.payment_id} className="flex items-center justify-between rounded-lg bg-stone-50 p-4 dark:bg-stone-700/50">
+              <div key={payment.payment_id} className="flex items-center justify-between border-b border-stone-200 pb-3 last:border-0 last:pb-0 dark:border-stone-800">
                 <div>
                   <p className="font-semibold text-stone-900 dark:text-white">{payment.month}</p>
                   <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
@@ -432,6 +393,7 @@ const StudentDashboard = () => {
           )}
         </div>
       </Card>
+      </div>
     </div>
   )
 }

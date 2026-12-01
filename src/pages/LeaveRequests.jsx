@@ -8,19 +8,32 @@ const leaveStatusOptions = ['Pending', 'Approved', 'Rejected']
 const getToday = () => new Date().toISOString().slice(0, 10)
 
 const columns = [
-  { header: 'Leave ID', key: 'leave_id', sortable: true },
-  { header: 'Student', key: 'student_name', sortable: true },
   {
-    header: 'From',
+    header: 'Student',
+    key: 'student_name',
+    sortable: true,
+    render: (row) => (
+      <div className="min-w-[10rem]">
+        <p className="font-medium text-ink dark:text-stone-100">{row.student_name}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">#{row.leave_id}</p>
+      </div>
+    ),
+  },
+  {
+    header: 'Dates',
     key: 'from_date',
-    render: (row) => formatDate(row.from_date)
+    sortable: true,
+    render: (row) => (
+      <span className="whitespace-nowrap">
+        {formatDate(row.from_date)} – {formatDate(row.to_date)}
+      </span>
+    ),
   },
   {
-    header: 'To',
-    key: 'to_date',
-    render: (row) => formatDate(row.to_date)
+    header: 'Reason',
+    key: 'reason',
+    render: (row) => <p className="line-clamp-2 max-w-sm text-stone-600 dark:text-stone-400">{row.reason}</p>,
   },
-  { header: 'Reason', key: 'reason' },
   {
     header: 'Status',
     key: 'status',
@@ -28,8 +41,8 @@ const columns = [
       <Badge variant={row.status === 'Approved' ? 'success' : row.status === 'Rejected' ? 'danger' : 'warning'}>
         {row.status}
       </Badge>
-    )
-  }
+    ),
+  },
 ]
 
 const fields = [
@@ -77,7 +90,7 @@ const fields = [
 ]
 
 const summaryItems = (rows) => [
-  { label: 'Leave Requests', value: rows.length, tone: 'blue' },
+  { label: 'Requests', value: rows.length, tone: 'blue' },
   { label: 'Pending', value: rows.filter((row) => row.status === 'Pending').length, tone: 'amber' },
   { label: 'Approved', value: rows.filter((row) => row.status === 'Approved').length, tone: 'emerald' },
   { label: 'Rejected', value: rows.filter((row) => row.status === 'Rejected').length, tone: 'rose' },

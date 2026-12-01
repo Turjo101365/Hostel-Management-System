@@ -2,9 +2,18 @@ import CrudResourcePage from '../components/admin/CrudResourcePage'
 import { blocksService } from '../services/adminService'
 
 const columns = [
-  { header: 'Block ID', key: 'block_id', sortable: true },
-  { header: 'Block Name', key: 'block_name', sortable: true },
-  { header: 'Total Rooms', key: 'total_rooms', sortable: true },
+  {
+    header: 'Block',
+    key: 'block_name',
+    sortable: true,
+    render: (row) => (
+      <div>
+        <p className="font-medium text-ink dark:text-stone-100">{row.block_name}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">#{row.block_id}</p>
+      </div>
+    ),
+  },
+  { header: 'Rooms', key: 'total_rooms', sortable: true },
 ]
 
 const fields = [
@@ -26,8 +35,8 @@ const fields = [
 ]
 
 const summaryItems = (rows) => [
-  { label: 'Total Blocks', value: rows.length, tone: 'blue' },
-  { label: 'Rooms Across Blocks', value: rows.reduce((sum, row) => sum + Number(row.total_rooms || 0), 0), tone: 'amber' },
+  { label: 'Blocks', value: rows.length, tone: 'blue' },
+  { label: 'Rooms in total', value: rows.reduce((sum, row) => sum + Number(row.total_rooms || 0), 0), tone: 'amber' },
 ]
 
 const getInitialValues = () => ({

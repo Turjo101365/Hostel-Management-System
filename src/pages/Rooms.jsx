@@ -3,23 +3,50 @@ import CrudResourcePage from '../components/admin/CrudResourcePage'
 import { blocksService, roomsService } from '../services/adminService'
 
 const columns = [
-  { header: 'Room Number', key: 'room_number', sortable: true },
-  { header: 'Block', key: 'hostel_block', sortable: true },
+  {
+    header: 'Room',
+    key: 'room_number',
+    sortable: true,
+    render: (row) => (
+      <div>
+        <p className="font-medium text-ink dark:text-stone-100">Room {row.room_number}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">{row.hostel_block || 'No block'}</p>
+      </div>
+    ),
+  },
   { header: 'Type', key: 'type', sortable: true },
   {
-    header: 'Occupancy',
+    header: 'Beds taken',
     key: 'current_occupancy',
-    render: (row) => `${row.current_occupancy} / ${row.capacity}`
+    sortable: true,
+    render: (row) => {
+      const capacity = Number(row.capacity || 0)
+      const used = Number(row.current_occupancy || 0)
+      const percent = capacity ? Math.min(100, Math.round((used / capacity) * 100)) : 0
+      return (
+        <div className="flex min-w-[9rem] items-center gap-3">
+          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
+            <div
+              className={`h-full rounded-full ${percent >= 100 ? 'bg-stone-500' : 'bg-emerald-500'}`}
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+          <span className="tabular-nums text-stone-600 dark:text-stone-400">
+            {used}/{capacity}
+          </span>
+        </div>
+      )
+    },
   },
   {
     header: 'Status',
     key: 'status',
     render: (row) => (
-      <Badge variant={row.status === 'Full' ? 'danger' : row.status === 'Available' ? 'success' : 'warning'}>
+      <Badge variant={row.status === 'Full' ? 'default' : row.status === 'Available' ? 'success' : 'warning'}>
         {row.status}
       </Badge>
-    )
-  }
+    ),
+  },
 ]
 
 const fields = [
@@ -70,10 +97,10 @@ const summaryItems = (rows) => {
   const occupiedBeds = rows.reduce((sum, row) => sum + Number(row.current_occupancy || 0), 0)
 
   return [
-    { label: 'Total Rooms', value: rows.length, tone: 'blue' },
-    { label: 'Available Rooms', value: rows.filter((row) => row.status === 'Available').length, tone: 'emerald' },
-    { label: 'Full Rooms', value: rows.filter((row) => row.status === 'Full').length, tone: 'rose' },
-    { label: 'Bed Usage', value: `${occupiedBeds}/${totalCapacity}`, tone: 'amber' },
+    { label: 'Rooms', value: rows.length, tone: 'blue' },
+    { label: 'With free beds', value: rows.filter((row) => row.status === 'Available').length, tone: 'emerald' },
+    { label: 'Full', value: rows.filter((row) => row.status === 'Full').length, tone: 'rose' },
+    { label: 'Beds taken', value: `${occupiedBeds}/${totalCapacity}`, tone: 'amber' },
   ]
 }
 

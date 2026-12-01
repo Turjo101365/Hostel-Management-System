@@ -8,18 +8,28 @@ const maintenanceStatusOptions = ['Pending', 'In Progress', 'Completed']
 const getToday = () => new Date().toISOString().slice(0, 10)
 
 const columns = [
-  { header: 'Request ID', key: 'request_id', sortable: true },
+  {
+    header: 'Issue',
+    key: 'issue_type',
+    sortable: true,
+    render: (row) => (
+      <div className="min-w-[14rem] max-w-md">
+        <p className="font-medium text-ink dark:text-stone-100">{row.issue_type}</p>
+        <p className="line-clamp-2 text-xs text-stone-500 dark:text-stone-400">{row.description}</p>
+      </div>
+    ),
+  },
   {
     header: 'Room',
     key: 'room_number',
-    render: (row) => `Room ${row.room_number}`
+    sortable: true,
+    render: (row) => `Room ${row.room_number}`,
   },
-  { header: 'Issue Type', key: 'issue_type', sortable: true },
-  { header: 'Description', key: 'description' },
   {
-    header: 'Date Reported',
+    header: 'Reported',
     key: 'date_reported',
-    render: (row) => formatDate(row.date_reported)
+    sortable: true,
+    render: (row) => <span className="whitespace-nowrap">{formatDate(row.date_reported)}</span>,
   },
   {
     header: 'Status',
@@ -28,8 +38,8 @@ const columns = [
       <Badge variant={row.status === 'Completed' ? 'success' : row.status === 'In Progress' ? 'info' : 'warning'}>
         {row.status}
       </Badge>
-    )
-  }
+    ),
+  },
 ]
 
 const fields = [

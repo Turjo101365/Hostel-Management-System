@@ -1,21 +1,13 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Pencil, Plus, RefreshCcw, Sparkles, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Button from '../common/Button'
-import Card from '../common/Card'
 import Input from '../common/Input'
 import Modal from '../common/Modal'
 import Select from '../common/Select'
 import Table from '../common/Table'
+import { ErrorNotice, PageHeader, StatStrip } from './PageParts'
 import { getApiErrorMessage } from '../../services/api'
-
-const toneClasses = {
-  blue: 'bg-sky-50 text-sky-900 border-sky-100 dark:bg-sky-950/30 dark:text-sky-100 dark:border-sky-900/40',
-  amber: 'bg-amber-50 text-amber-900 border-amber-100 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900/40',
-  emerald: 'bg-emerald-50 text-emerald-900 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-100 dark:border-emerald-900/40',
-  rose: 'bg-rose-50 text-rose-900 border-rose-100 dark:bg-rose-950/30 dark:text-rose-100 dark:border-rose-900/40',
-  violet: 'bg-amber-50 text-amber-900 border-amber-100 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900/40',
-}
 
 const CrudResourcePage = ({
   title,
@@ -203,24 +195,27 @@ const CrudResourcePage = ({
   }
 
   const actionColumn = {
-    header: 'Actions',
+    header: '',
     key: 'actions',
     render: (row) => (
-      <div className="flex items-center gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={() => openEditModal(row)}>
-          <Pencil className="mr-1.5 h-4 w-4" />
-          Edit
-        </Button>
-        <Button
+      <div className="flex items-center gap-1">
+        <button
           type="button"
-          size="sm"
-          variant="danger"
-          loading={deletingId === row.id}
-          onClick={() => handleDelete(row)}
+          onClick={() => openEditModal(row)}
+          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
         >
-          <Trash2 className="mr-1.5 h-4 w-4" />
-          Delete
-        </Button>
+          <Pencil className="h-3.5 w-3.5" />
+          Edit
+        </button>
+        <button
+          type="button"
+          disabled={deletingId === row.id}
+          onClick={() => handleDelete(row)}
+          aria-label="Delete"
+          className="inline-flex items-center rounded-md p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
       </div>
     ),
   }
@@ -234,49 +229,16 @@ const CrudResourcePage = ({
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">{title}</h2>
-          <p className="mt-1 text-stone-500 dark:text-stone-400">{description}</p>
-        </div>
+      <PageHeader description={description} onRefresh={() => loadPageData(true)}>
+        <Button type="button" onClick={openCreateModal} className="h-10">
+          <Plus className="mr-1.5 h-4 w-4" />
+          {createLabel}
+        </Button>
+      </PageHeader>
 
-        <div className="flex flex-wrap gap-3">
-          <Button type="button" onClick={openCreateModal}>
-            <Plus className="mr-2 h-4 w-4" />
-            {createLabel}
-          </Button>
-          <Button type="button" variant="outline" onClick={() => loadPageData(true)}>
-            <RefreshCcw className="mr-2 h-4 w-4" />
-            Refresh
-          </Button>
-        </div>
-      </div>
+      <StatStrip items={metrics} />
 
-      {metrics.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {metrics.map((metric) => (
-            <div
-              key={metric.label}
-              className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
-            >
-              <p className="text-sm font-medium opacity-80">{metric.label}</p>
-              <p className="mt-3 text-3xl font-bold">{metric.value}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {error && (
-        <Card className="border-red-100 dark:border-red-900/40">
-          <div className="flex items-start gap-3 text-red-700 dark:text-red-300">
-            <AlertTriangle className="mt-0.5 h-5 w-5" />
-            <div>
-              <p className="font-semibold">Could not load {title.toLowerCase()}</p>
-              <p className="mt-1 text-sm">{error}</p>
-            </div>
-          </div>
-        </Card>
-      )}
+      {error && <ErrorNotice title={`Couldn’t load ${title.toLowerCase()}`} message={error} />}
 
       <Table
         columns={tableColumns}
@@ -291,57 +253,18 @@ const CrudResourcePage = ({
         onClose={closeModal}
         title={editingRow ? editTitle : createTitle}
         subtitle={modalSubtitle}
-        badge={editingRow ? 'Editing Live Record' : 'Create Live Record'}
+        badge={editingRow ? 'Editing' : 'New'}
         size={modalSize}
       >
         <form className="space-y-6" onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4 shadow-sm dark:border-sky-900/40 dark:bg-sky-950/20">
-              <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-sky-950 dark:text-sky-100">
-                    {editingRow ? 'Editing existing data' : 'Adding fresh data'}
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-sky-800/80 dark:text-sky-200/80">
-                    Changes here appear immediately in the table after save.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-4 shadow-sm dark:border-emerald-900/40 dark:bg-emerald-950/20">
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                Persistence
-              </p>
-              <p className="mt-2 text-sm leading-6 text-emerald-900 dark:text-emerald-100">
-                Changes are saved as soon as you submit.
-              </p>
-            </div>
-          </div>
-
           {activeFormNote && (
-            <div className="rounded-lg border border-amber-100 bg-amber-50/90 p-4 text-sm text-amber-900 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
+            <div className="rounded-md border-l-2 border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
               {activeFormNote}
             </div>
           )}
 
-          <div className="rounded-lg border border-stone-100 bg-stone-50/70 p-4  dark:border-stone-700/80 dark:bg-stone-900/40 md:p-5">
-            <div className="mb-4 flex items-center justify-between gap-3 border-b border-stone-100 pb-4 dark:border-stone-700">
-              <div>
-                <p className="text-sm font-semibold text-stone-900 dark:text-white">Record Details</p>
-                <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                  Complete the fields below before saving.
-                </p>
-              </div>
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-stone-500 shadow-sm dark:bg-stone-800 dark:text-stone-300">
-                {fields.length} field{fields.length === 1 ? '' : 's'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <div className="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2">
               {fields.map((field) => {
                 const value = formValues[field.name] ?? ''
                 const fieldKey = `${field.name}-${editingRow ? 'edit' : 'create'}`
@@ -359,13 +282,7 @@ const CrudResourcePage = ({
                     key={fieldKey}
                     className={field.fullWidth ? 'md:col-span-2' : ''}
                   >
-                    <div
-                      className={`rounded-lg border bg-white/90 p-4 shadow-sm transition-all dark:bg-stone-800/85 ${
-                        formErrors[field.name]
-                          ? 'border-red-200 dark:border-red-900/40'
-                          : 'border-stone-100 dark:border-stone-700/70'
-                      }`}
-                    >
+                    <div>
                       {field.type === 'select' ? (
                         <Select
                           label={field.label}
@@ -403,16 +320,13 @@ const CrudResourcePage = ({
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-stone-100 pt-5 dark:border-stone-700 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-stone-500 dark:text-stone-400">
-              {editingRow ? 'Save to update the existing record.' : 'Save to create the new record.'}
-            </p>
+          <div className="flex justify-end border-t border-stone-200 pt-5 dark:border-stone-800">
             <div className="flex justify-end gap-3">
             <Button type="button" variant="ghost" onClick={closeModal} disabled={saving}>
               Cancel
             </Button>
             <Button type="submit" loading={saving}>
-              {editingRow ? 'Save Changes' : 'Create Record'}
+              {editingRow ? 'Save changes' : 'Save'}
             </Button>
             </div>
           </div>

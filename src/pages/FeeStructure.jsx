@@ -3,14 +3,23 @@ import { feesService } from '../services/adminService'
 import { formatCurrency } from '../utils/helpers'
 
 const columns = [
-  { header: 'Fee ID', key: 'fee_id', sortable: true },
-  { header: 'Type', key: 'type', sortable: true },
+  {
+    header: 'Fee',
+    key: 'type',
+    sortable: true,
+    render: (row) => (
+      <div>
+        <p className="font-medium text-ink dark:text-stone-100">{row.type}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400">#{row.fee_id}</p>
+      </div>
+    ),
+  },
   {
     header: 'Amount',
     key: 'amount',
     sortable: true,
-    render: (row) => formatCurrency(row.amount)
-  }
+    render: (row) => <span className="font-medium tabular-nums text-ink dark:text-stone-100">{formatCurrency(row.amount)}</span>,
+  },
 ]
 
 const fields = [
@@ -37,9 +46,9 @@ const summaryItems = (rows) => {
   const averageFee = amounts.length ? Math.round(amounts.reduce((sum, value) => sum + value, 0) / amounts.length) : 0
 
   return [
-    { label: 'Fee Types', value: rows.length, tone: 'blue' },
-    { label: 'Highest Fee', value: formatCurrency(highestFee), tone: 'amber' },
-    { label: 'Average Fee', value: formatCurrency(averageFee), tone: 'emerald' },
+    { label: 'Fee types', value: rows.length, tone: 'blue' },
+    { label: 'Highest', value: formatCurrency(highestFee), tone: 'amber' },
+    { label: 'Average', value: formatCurrency(averageFee), tone: 'emerald' },
   ]
 }
 

@@ -1,19 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertTriangle, RefreshCcw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Badge from '../components/common/Badge'
 import Button from '../components/common/Button'
-import Card from '../components/common/Card'
 import Table from '../components/common/Table'
+import { ErrorNotice, PageHeader, StatStrip } from '../components/admin/PageParts'
 import { bookingRequestsService } from '../services/adminService'
 import { formatDateTime } from '../utils/helpers'
-
-const toneClasses = {
-  blue: 'bg-sky-50 text-sky-900 border-sky-100 dark:bg-sky-950/30 dark:text-sky-100 dark:border-sky-900/40',
-  amber: 'bg-amber-50 text-amber-900 border-amber-100 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900/40',
-  emerald: 'bg-emerald-50 text-emerald-900 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-100 dark:border-emerald-900/40',
-  rose: 'bg-rose-50 text-rose-900 border-rose-100 dark:bg-rose-950/30 dark:text-rose-100 dark:border-rose-900/40',
-}
 
 const getBookingBadgeVariant = (status) => {
   if (status === 'Approved') return 'success'
@@ -22,10 +14,10 @@ const getBookingBadgeVariant = (status) => {
 }
 
 const summaryItems = (rows) => [
-  { label: 'Total Requests', value: rows.length, tone: 'blue' },
-  { label: 'Pending', value: rows.filter((row) => row.status === 'Pending').length, tone: 'amber' },
-  { label: 'Approved', value: rows.filter((row) => row.status === 'Approved').length, tone: 'emerald' },
-  { label: 'Rejected', value: rows.filter((row) => row.status === 'Rejected').length, tone: 'rose' },
+  { label: 'Requests', value: rows.length },
+  { label: 'Waiting', value: rows.filter((row) => row.status === 'Pending').length },
+  { label: 'Approved', value: rows.filter((row) => row.status === 'Approved').length },
+  { label: 'Rejected', value: rows.filter((row) => row.status === 'Rejected').length },
 ]
 
 const Bookings = () => {
@@ -70,43 +62,48 @@ const Bookings = () => {
   }
 
   const columns = [
-    { header: 'Booking ID', key: 'booking_id', sortable: true },
-    { header: 'Student', key: 'student_name', sortable: true },
     {
-      header: 'Contact',
-      key: 'student_email',
+      header: 'Student',
+      key: 'student_name',
+      sortable: true,
       render: (row) => (
-        <div className="space-y-1">
-          <p>{row.student_email || '-'}</p>
-          <p className="text-xs text-stone-500 dark:text-stone-400">{row.student_phone || 'No phone'}</p>
+        <div className="min-w-[12rem]">
+          <p className="font-medium text-ink dark:text-stone-100">{row.student_name}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            {row.student_email || 'No email'}{row.student_phone ? ` · ${row.student_phone}` : ''}
+          </p>
         </div>
       ),
     },
     {
-      header: 'Requested Room',
+      header: 'Asked for',
       key: 'room_title',
       render: (row) => (
-        <div>
-          <p className="font-medium">{row.room_title || '-'}</p>
-          <p className="text-xs text-stone-500 dark:text-stone-400 capitalize">{row.room_category || '-'}</p>
+        <div className="min-w-[9rem]">
+          <p className="text-ink dark:text-stone-100">{row.room_title || '—'}</p>
+          <p className="text-xs capitalize text-stone-500 dark:text-stone-400">{row.room_category || '—'}</p>
         </div>
       ),
     },
     {
-      header: 'Allocated Room',
+      header: 'Given',
       key: 'allocated_room_number',
       render: (row) => (
-        <div>
-          <p className="font-medium">{row.allocated_room_number ? `Room ${row.allocated_room_number}` : 'Pending'}</p>
-          <p className="text-xs text-stone-500 dark:text-stone-400">{row.allocated_block_name || 'Block pending'}</p>
-        </div>
+        row.allocated_room_number ? (
+          <div className="min-w-[7rem]">
+            <p className="text-ink dark:text-stone-100">Room {row.allocated_room_number}</p>
+            <p className="text-xs text-stone-500 dark:text-stone-400">{row.allocated_block_name || '—'}</p>
+          </div>
+        ) : (
+          <span className="text-stone-400">Not yet</span>
+        )
       ),
     },
     {
-      header: 'Requested At',
+      header: 'Requested',
       key: 'requested_at',
       sortable: true,
-      render: (row) => formatDateTime(row.requested_at),
+      render: (row) => <span className="whitespace-nowrap text-stone-600 dark:text-stone-400">{formatDateTime(row.requested_at)}</span>,
     },
     {
       header: 'Status',
@@ -114,7 +111,7 @@ const Bookings = () => {
       render: (row) => <Badge variant={getBookingBadgeVariant(row.status)}>{row.status || 'Pending'}</Badge>,
     },
     {
-      header: 'Action',
+      header: '',
       key: 'action',
       render: (row) => (
         row.status === 'Pending' ? (
@@ -124,11 +121,9 @@ const Bookings = () => {
             loading={approvingBookingId === row.booking_id}
             onClick={() => handleApproveBooking(row.booking_id)}
           >
-            Accept
+            Approve
           </Button>
-        ) : (
-          <span className="text-xs text-stone-500 dark:text-stone-400">No action needed</span>
-        )
+        ) : null
       ),
     },
   ]
@@ -137,50 +132,21 @@ const Bookings = () => {
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-stone-900 dark:text-white">Booking Transactions</h2>
-          <p className="mt-1 text-stone-500 dark:text-stone-400">
-            Review room booking requests here. Payment approvals are handled in the Payments page.
-          </p>
-        </div>
+      <PageHeader
+        description="Students asking for a room. Approve a request here; the payment is checked on the Payments page."
+        onRefresh={loadRows}
+      />
 
-        <Button variant="outline" onClick={loadRows}>
-          <RefreshCcw className="mr-2 h-4 w-4" />
-          Refresh
-        </Button>
-      </div>
+      <StatStrip items={metrics} />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <div
-            key={metric.label}
-            className={`rounded-lg border p-5 shadow-sm ${toneClasses[metric.tone || 'blue']}`}
-          >
-            <p className="text-sm font-medium opacity-80">{metric.label}</p>
-            <p className="mt-3 text-3xl font-bold">{metric.value}</p>
-          </div>
-        ))}
-      </div>
-
-      {error && (
-        <Card className="border-red-100 dark:border-red-900/40">
-          <div className="flex items-start gap-3 text-red-700 dark:text-red-300">
-            <AlertTriangle className="mt-0.5 h-5 w-5" />
-            <div>
-              <p className="font-semibold">Could not load booking transactions</p>
-              <p className="mt-1 text-sm">{error}</p>
-            </div>
-          </div>
-        </Card>
-      )}
+      {error && <ErrorNotice title="Couldn’t load bookings" message={error} />}
 
       <Table
         columns={columns}
         data={rows}
         loading={loading}
-        emptyMessage="No booking transactions have been recorded yet."
-        searchPlaceholder="Search bookings by student, room, email, or status..."
+        emptyMessage="No booking requests yet."
+        searchPlaceholder="Search by student, room or status"
       />
     </div>
   )

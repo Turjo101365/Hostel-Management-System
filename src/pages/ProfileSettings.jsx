@@ -86,107 +86,73 @@ const ProfileSettings = () => {
     }
   }
 
+  const displayName = user?.name || (isStudent ? 'Student' : 'Administrator')
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6 animate-fadeIn">
-      <div>
-        <h2 className="text-2xl font-bold text-stone-900 dark:text-white">Profile Settings</h2>
-        <p className="mt-1 text-stone-500 dark:text-stone-400">
-          {isStudent
-            ? 'Update the student account details stored in the Students table.'
-            : 'Update the admin name and phone number stored in the Users table.'}
-        </p>
+    <div className="mx-auto max-w-3xl space-y-8 animate-fadeIn">
+      <div className="flex items-center gap-4">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary font-serif text-2xl text-white dark:bg-amber-400 dark:text-stone-950">
+          {displayName.charAt(0).toUpperCase()}
+        </span>
+        <div>
+          <p className="font-serif text-2xl font-medium text-ink dark:text-stone-50">{displayName}</p>
+          <p className="flex items-center gap-1.5 text-sm text-stone-500 dark:text-stone-400">
+            <Mail className="h-3.5 w-3.5" />
+            {user?.email || '—'}
+            <span className="text-stone-300 dark:text-stone-700">·</span>
+            {isStudent ? 'Student' : user?.role || 'Admin'}
+          </p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr,0.85fr]">
-        <Card className="">
-          <form className="space-y-5" onSubmit={handleSubmit}>
+      <Card title="Your details" subtitle="This is what the hostel office sees.">
+        <form className="space-y-5" onSubmit={handleSubmit}>
+          <div className="grid gap-5 sm:grid-cols-2">
             <Input
-              label={isStudent ? 'Student Name' : 'Admin Name'}
+              label="Full name"
               name="name"
               value={formData.name}
               onChange={handleChange}
               error={errors.name}
-              placeholder={isStudent ? 'Enter student name' : 'Enter admin name'}
+              placeholder="Your name"
               icon={<User className="h-5 w-5 text-stone-400" />}
             />
 
             <Input
-              label="Phone Number"
+              label="Phone number"
               name="phoneNumber"
               value={formData.phoneNumber}
               onChange={handleChange}
               error={errors.phoneNumber}
-              placeholder="Enter phone number"
+              placeholder="01XXXXXXXXX"
               icon={<Phone className="h-5 w-5 text-stone-400" />}
             />
 
             {isStudent ? (
               <Input
-                label="Guardian Contact"
+                label="Guardian’s phone"
                 name="guardianContact"
                 value={formData.guardianContact}
                 onChange={handleChange}
                 error={errors.guardianContact}
-                placeholder="Enter guardian phone number"
+                placeholder="Who we call in an emergency"
                 icon={<ShieldCheck className="h-5 w-5 text-stone-400" />}
+                className="sm:col-span-2"
               />
             ) : null}
-
-            <div className="flex justify-end border-t border-stone-100 pt-4 dark:border-stone-700">
-              <Button type="submit" loading={saving}>
-                <Save className="mr-2 h-4 w-4" />
-                Save Profile
-              </Button>
-            </div>
-          </form>
-        </Card>
-
-        <Card
-          title={isStudent ? 'Student Details' : 'Admin Details'}
-          subtitle="Current account information"
-          className=""
-        >
-          <div className="space-y-4">
-            <div className="rounded-lg bg-sky-50 p-4 dark:bg-sky-950/30">
-              <p className="text-xs text-sky-700 dark:text-sky-300">Email</p>
-              <div className="mt-2 flex items-center gap-2 text-sm font-medium text-sky-950 dark:text-sky-100">
-                <Mail className="h-4 w-4" />
-                {user?.email || '-'}
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-950/30">
-              <p className="text-xs text-emerald-700 dark:text-emerald-300">Saved Name</p>
-              <p className="mt-2 text-lg font-semibold text-emerald-950 dark:text-emerald-100">
-                {user?.name || (isStudent ? 'Student' : 'Administrator')}
-              </p>
-            </div>
-
-            <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
-              <p className="text-xs text-amber-700 dark:text-amber-300">Saved Phone</p>
-              <p className="mt-2 text-lg font-semibold text-amber-950 dark:text-amber-100">
-                {user?.phoneNumber || 'Not added yet'}
-              </p>
-            </div>
-
-            {isStudent ? (
-              <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30">
-                <p className="text-xs text-amber-700 dark:text-amber-300">Guardian Contact</p>
-                <p className="mt-2 text-lg font-semibold text-amber-950 dark:text-amber-100">
-                  {user?.guardianContact || 'Not added yet'}
-                </p>
-              </div>
-            ) : null}
-
-            <div className="rounded-lg bg-stone-50 p-4 dark:bg-stone-700/50">
-              <p className="text-xs text-stone-500 dark:text-stone-400">Last Login</p>
-              <p className="mt-2 text-sm font-medium text-stone-900 dark:text-white">
-                {user?.lastLogin ? formatDateTime(user.lastLogin) : 'Not available'}
-              </p>
-            </div>
           </div>
-        </Card>
-      </div>
+
+          <div className="flex items-center justify-between border-t border-stone-200 pt-5 dark:border-stone-800">
+            <p className="text-sm text-stone-500 dark:text-stone-400">
+              Last login: {user?.lastLogin ? formatDateTime(user.lastLogin) : '—'}
+            </p>
+            <Button type="submit" loading={saving}>
+              <Save className="mr-2 h-4 w-4" />
+              Save
+            </Button>
+          </div>
+        </form>
+      </Card>
     </div>
   )
 }

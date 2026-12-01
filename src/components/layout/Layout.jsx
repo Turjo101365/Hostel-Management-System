@@ -5,20 +5,21 @@ import Sidebar from './Sidebar'
 import Navbar from './Navbar'
 
 const pageTitles = {
-  '/admin': 'Admin Dashboard',
-  '/admin/students': 'Student Directory',
-  '/admin/rooms': 'Room Directory',
+  '/admin': 'Dashboard',
+  '/admin/students': 'Students',
+  '/admin/rooms': 'Rooms',
   '/admin/blocks': 'Hostel Blocks',
-  '/admin/bookings': 'Booking Transactions',
-  '/admin/payments': 'Payment Requests',
+  '/admin/bookings': 'Bookings',
+  '/admin/payments': 'Payments',
   '/admin/fees': 'Fee Structure',
   '/admin/mess': 'Mess Menu',
-  '/admin/maintenance': 'Maintenance Tracker',
+  '/admin/maintenance': 'Maintenance',
   '/admin/leaves': 'Leave Requests',
-  '/admin/profile': 'Profile Settings',
-  '/student': 'Student Dashboard',
+  '/admin/admins': 'Admins',
+  '/admin/profile': 'Profile',
+  '/student': 'Dashboard',
   '/student/payment': 'Room Payment',
-  '/student/profile': 'Profile Settings',
+  '/student/profile': 'Profile',
 }
 
 const Layout = () => {
