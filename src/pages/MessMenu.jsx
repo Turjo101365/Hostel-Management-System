@@ -90,7 +90,7 @@ const validateMessMenu = (values) => {
 const MessMenu = () => (
   <CrudResourcePage
     title="Mess Menu"
-    description="Manage the weekly breakfast, lunch, and dinner schedule in the live database."
+    description="Breakfast, lunch and dinner for each day of the week."
     service={messService}
     columns={columns}
     fields={fields}
@@ -104,7 +104,7 @@ const MessMenu = () => (
     createTitle="Add Day Menu"
     editTitle="Edit Day Menu"
     searchPlaceholder="Search the weekly menu by day or meal items..."
-    emptyMessage="No mess menu entries were found in the database."
+    emptyMessage="The menu is empty for now."
     formNote="Each row represents one day. You can fill breakfast, lunch, dinner, or any combination of them."
     getDeleteMessage={(row) => `Delete the entire mess menu for ${row.day}?`}
   />

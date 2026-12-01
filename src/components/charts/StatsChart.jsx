@@ -1,6 +1,6 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts'
 
-const COLORS = ['#10B981', '#EF4444', '#F59E0B']
+const COLORS = ['#10B981', '#4A6FA5', '#F59E0B']
 
 const StatsChart = ({ data, includeMaintenance = true }) => {
   const chartData = [
@@ -27,10 +27,10 @@ const StatsChart = ({ data, includeMaintenance = true }) => {
         </Pie>
         <Tooltip 
           contentStyle={{ 
-            backgroundColor: '#1E293B', 
+            backgroundColor: '#1C1917', 
             border: 'none', 
             borderRadius: '8px',
-            color: '#F1F5F9'
+            color: '#F5F5F4'
           }}
         />
         <Legend />

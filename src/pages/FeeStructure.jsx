@@ -61,7 +61,7 @@ const buildFeePayload = (values) => ({
 const FeeStructure = () => (
   <CrudResourcePage
     title="Fee Structure"
-    description="Manage fee types and their amounts with live updates to the fee structure table."
+    description="The fees students pay, and how much each one is."
     service={feesService}
     columns={columns}
     fields={fields}
@@ -74,7 +74,7 @@ const FeeStructure = () => (
     createTitle="Add Fee Type"
     editTitle="Edit Fee Type"
     searchPlaceholder="Search fees by type, ID, or amount..."
-    emptyMessage="No fee structure records were found in the database."
+    emptyMessage="No fees set up yet."
     getDeleteMessage={(row) => `Delete fee type "${row.type}"?`}
   />
 )

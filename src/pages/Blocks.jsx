@@ -61,7 +61,7 @@ const Blocks = () => (
     createTitle="Add Block"
     editTitle="Edit Block"
     searchPlaceholder="Search blocks by name or ID..."
-    emptyMessage="No hostel blocks were found in the database."
+    emptyMessage="No blocks added yet."
     getDeleteMessage={(row) => `Delete ${row.block_name}? Make sure all rooms have been moved or removed first.`}
   />
 )

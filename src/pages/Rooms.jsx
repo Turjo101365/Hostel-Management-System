@@ -106,7 +106,7 @@ const buildRoomPayload = (values) => ({
 const Rooms = () => (
   <CrudResourcePage
     title="Room Directory"
-    description="Manage rooms, block placement, and capacity with live MSSQL updates."
+    description="Every room, which block it’s in, and how many beds it has."
     service={roomsService}
     columns={columns}
     fields={fields}
@@ -120,7 +120,7 @@ const Rooms = () => (
     createTitle="Add Room"
     editTitle="Edit Room"
     searchPlaceholder="Search rooms by number, block, type, or status..."
-    emptyMessage="No rooms were found in the database."
+    emptyMessage="No rooms added yet."
     formNote="Current occupancy is updated automatically from the students assigned to each room."
     getDeleteMessage={(row) => `Delete Room ${row.room_number}? This will also remove its maintenance records.`}
   />

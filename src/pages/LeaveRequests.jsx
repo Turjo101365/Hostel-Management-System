@@ -125,7 +125,7 @@ const validateLeave = (values) => {
 const LeaveRequests = () => (
   <CrudResourcePage
     title="Leave Requests"
-    description="Manage leave applications, date ranges, and approval outcomes in the live database."
+    description="Leave applications from students, with dates and decisions."
     service={leavesService}
     columns={columns}
     fields={fields}
@@ -140,7 +140,7 @@ const LeaveRequests = () => (
     createTitle="Add Leave Request"
     editTitle="Edit Leave Request"
     searchPlaceholder="Search leave requests by student, reason, status, or date..."
-    emptyMessage="No leave requests were found in the database."
+    emptyMessage="No leave requests right now."
     getDeleteMessage={(row) => `Delete leave request #${row.leave_id} for ${row.student_name}?`}
   />
 )

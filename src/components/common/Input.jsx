@@ -1,12 +1,12 @@
 const Input = ({ label, error, className = '', multiline, rows = 3, icon, ...props }) => {
-  const inputClasses = `w-full rounded-2xl border bg-white/95 px-4 py-3 text-gray-900 shadow-sm transition-all duration-200 outline-none placeholder:text-gray-400 hover:border-gray-300 dark:bg-slate-900/80 dark:text-white dark:border-slate-700 dark:hover:border-slate-500 focus:ring-2 focus:ring-primary dark:focus:ring-blue-500 focus:border-transparent ${
+  const inputClasses = `w-full rounded-md border border-stone-300 bg-white px-4 py-2.5 text-stone-900 transition-all duration-200 outline-none placeholder:text-stone-400 hover:border-stone-300 dark:bg-stone-900 dark:text-white dark:border-stone-700 dark:hover:border-stone-500 focus:ring-1 focus:ring-primary dark:focus:ring-amber-400 focus:border-transparent ${
     error ? 'border-red-500 focus:ring-red-500' : ''
   } ${icon ? (multiline ? 'pl-11' : 'pl-11') : ''}`
 
   return (
     <div className={className}>
       {label && (
-        <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="mb-1.5 block text-sm font-medium text-stone-700 dark:text-stone-300">
           {label}
         </label>
       )}

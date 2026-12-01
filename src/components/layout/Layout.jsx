@@ -3,8 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import Sidebar from './Sidebar'
 import Navbar from './Navbar'
-import Footer from './Footer'
-import AnimatedBackdrop from './AnimatedBackdrop'
 
 const pageTitles = {
   '/admin': 'Admin Dashboard',
@@ -31,8 +29,7 @@ const Layout = () => {
   const title = pageTitles[location.pathname] || 'Hostel Management System'
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-gray-50 dark:bg-slate-900">
-      <AnimatedBackdrop variant={isStudent ? 'auth' : 'admin'} />
+    <div className="relative min-h-screen overflow-x-hidden bg-paper text-ink dark:bg-stone-950 dark:text-stone-100">
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
       
       <div className="relative z-10 flex min-h-screen flex-col lg:pl-64">
@@ -41,11 +38,13 @@ const Layout = () => {
           title={title}
         />
         
-        <main className="flex-1 p-4 lg:p-6">
+        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>
 
-        <Footer variant={isStudent ? 'student' : 'admin'} />
+        <footer className="border-t border-stone-200 px-4 py-5 text-xs text-stone-500 dark:border-stone-800 lg:px-8">
+          © {new Date().getFullYear()} HostelMS · {isStudent ? 'Student portal' : 'Admin dashboard'}
+        </footer>
       </div>
     </div>
   )

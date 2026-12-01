@@ -9,14 +9,14 @@ const Button = ({
   className = '',
   ...props 
 }) => {
-  const baseClasses = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2'
+  const baseClasses = 'inline-flex items-center justify-center font-medium rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2'
   
   const variants = {
-    primary: 'bg-primary text-white hover:bg-primary-light focus:ring-primary dark:bg-blue-500 dark:hover:bg-blue-600',
+    primary: 'bg-primary text-white hover:bg-primary-dark focus:ring-primary dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300 dark:focus:ring-amber-400 dark:focus:ring-offset-stone-950',
     secondary: 'bg-secondary text-white hover:opacity-90 focus:ring-secondary',
-    outline: 'border-2 border-primary text-primary hover:bg-primary hover:text-white focus:ring-primary dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-400 dark:hover:text-white',
+    outline: 'border-2 border-primary text-primary hover:bg-primary hover:text-white focus:ring-primary dark:border-stone-500 dark:text-stone-100 dark:hover:bg-stone-100 dark:hover:text-stone-950',
     danger: 'bg-red-500 text-white hover:bg-red-600 focus:ring-red-500',
-    ghost: 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-700'
+    ghost: 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700'
   }
   
   const sizes = {
