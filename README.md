@@ -16,7 +16,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="HostelMS home page: &quot;A calm room, a good desk, and people who look out for you&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -42,6 +42,17 @@ flowchart LR
 | Students | Browse and book rooms, pay fees online, see the mess menu, raise maintenance and leave requests |
 | Wardens & admins | Dashboard with charts; manage students, rooms, blocks, wardens, visitors, payments and fee structure |
 | Everyone | Responsive Tailwind UI, light / dark mode, toast notifications and paginated tables |
+
+## Screenshots
+
+Every page, one picture each. Captured from the live site. Its database was unreachable at capture time, so the room list shows its error message.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/home.webp" alt="Home"><br><sub><b>Home</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/rooms.webp" alt="Rooms"><br><sub><b>Rooms</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/about.webp" alt="About"><br><sub><b>About</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/contact.webp" alt="Contact"><br><sub><b>Contact</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/student-login.webp" alt="Student login"><br><sub><b>Student login</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/student-register.webp" alt="Student registration"><br><sub><b>Student registration</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/admin-login.webp" alt="Staff login"><br><sub><b>Staff login</b></sub></td></tr>
+</table>
 
 ## Tech stack
 
