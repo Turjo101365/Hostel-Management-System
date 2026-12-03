@@ -1,3 +1,85 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="HostelMS: A calm room, a good desk, and people who look out for you." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+**A full-stack hostel management system for students and staff.** Students find, book and pay for a room online; meals, repairs and leave requests are handled from the same student portal, while wardens and administrators manage rooms, blocks, visitors, fees and payments from one dashboard.
+
+![React: 18](https://img.shields.io/badge/React-18-1F1214?logo=react) ![Express: 5](https://img.shields.io/badge/Express-5-1F1214?logo=express) ![SQL Server: mssql](https://img.shields.io/badge/SQL%20Server-mssql-1F1214?logo=microsoftsqlserver) ![Auth: JWT + bcrypt](https://img.shields.io/badge/Auth-JWT%20%2B%20bcrypt-1F1214) ![Tailwind: CSS](https://img.shields.io/badge/Tailwind-CSS-1F1214?logo=tailwindcss)
+
+|  |  |
+| --- | --- |
+| **Live app** | <https://hostel-management-system-lf7l.onrender.com> (free hosting: the first visit can take a minute) |
+| **Repository** | https://github.com/Turjo101365/hostel-management-system |
+
+<p align="center">
+  <img src="docs/screens/overview.webp" width="1200" alt="HostelMS home page: &quot;A calm room, a good desk, and people who look out for you&quot;">
+</p>
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** Hostel offices juggle room allocation, fees, mess menus, repairs, visitors and leave on paper and spreadsheets.
+- **What we built.** A React single-page app with a student portal and a staff dashboard, backed by an Express + SQL Server API.
+- **How it works.** JWT-authenticated REST endpoints for every module; passwords hashed with bcrypt; e-mail through Nodemailer.
+- **Where it stands.** Live on Render with students, rooms, blocks, wardens, visitors, payments, fee structure, mess menu, maintenance and leave modules.
+
+## How it works
+
+```mermaid
+flowchart LR
+  S["Student portal<br/>rooms · fees · meals · repairs · leave"] --> API["Express API<br/>JWT · bcrypt"]
+  W["Staff dashboard<br/>rooms · blocks · wardens · visitors · payments"] --> API
+  API --> DB[("SQL Server<br/>HostelDB")]
+  API --> M["Nodemailer<br/>e-mail"]
+```
+
+## What's inside
+
+| For | What they get |
+| --- | --- |
+| Students | Browse and book rooms, pay fees online, see the mess menu, raise maintenance and leave requests |
+| Wardens & admins | Dashboard with charts; manage students, rooms, blocks, wardens, visitors, payments and fee structure |
+| Everyone | Responsive Tailwind UI, light / dark mode, toast notifications and paginated tables |
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, Vite, React Router 6, Axios, Tailwind CSS 3, Recharts, lucide-react |
+| Backend | Node.js, Express 5, JWT, bcrypt, Nodemailer |
+| Database | Microsoft SQL Server (`mssql`), schema in `backend/HostelDB.sql` |
+
+## Quick start
+
+```bash
+npm install && npm run dev                 # frontend → http://localhost:5173
+cd backend && npm install && node index.js  # API (configure SQL Server in backend/.env)
+```
+
+## Limitations
+
+- Running the API needs a reachable SQL Server instance and its connection settings in `backend/.env`.
+- Online payment is recorded in the system; no real payment gateway is connected.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Tanmoy Chowdhury Turjo | Developer | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+No licence file has been added yet; all rights reserved by the authors until one is.
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 # Hostel Management System
 1. Folder Structure
 
@@ -298,3 +380,9 @@ npm run dev
 ```
 
 The application will be available at `http://localhost:5173`
+
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
