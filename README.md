@@ -1,47 +1,75 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
-  <img alt="HostelMS: A calm room, a good desk, and people who look out for you." src="docs/brand/banner-light.svg" width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg?v=2">
+    <img alt="HostelMS: A calm room, a good desk, and people who look out for you." src="docs/brand/banner-light.svg?v=2" width="100%">
+  </picture>
+</p>
 
-**A full-stack hostel management system for students and staff.** Students find, book and pay for a room online; meals, repairs and leave requests are handled from the same student portal, while wardens and administrators manage rooms, blocks, visitors, fees and payments from one dashboard.
+<h1 align="center">HostelMS</h1>
 
-![React: 18](https://img.shields.io/badge/React-18-1F1214?logo=react) ![Express: 5](https://img.shields.io/badge/Express-5-1F1214?logo=express) ![SQL Server: mssql](https://img.shields.io/badge/SQL%20Server-mssql-1F1214?logo=microsoftsqlserver) ![Auth: JWT + bcrypt](https://img.shields.io/badge/Auth-JWT%20%2B%20bcrypt-1F1214) ![Tailwind: CSS](https://img.shields.io/badge/Tailwind-CSS-1F1214?logo=tailwindcss)
+<p align="center">A calm room, a good desk, and people who look out for you: a full-stack hostel management system for students and staff</p>
 
-|  |  |
-| --- | --- |
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB" alt="React 18">
+  <img src="https://img.shields.io/badge/Vite-build-646CFF?logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" alt="Express 5">
+  <img src="https://img.shields.io/badge/SQL%20Server-mssql-CC2927?logo=microsoftsqlserver&logoColor=white" alt="SQL Server">
+  <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind 3">
+  <img src="https://img.shields.io/badge/JWT-bcrypt-000000?logo=jsonwebtokens&logoColor=white" alt="JWT and bcrypt">
+  <img src="https://img.shields.io/badge/app-live%20on%20Render-46E3B7?logo=render&logoColor=black" alt="Live on Render">
+</p>
+
+<p align="center">A student portal and a staff dashboard on one Express + SQL Server API.</p>
+
+| | |
+|---|---|
 | **Live app** | <https://hostel-management-system-lf7l.onrender.com> (free hosting: the first visit can take a minute) |
-| **Repository** | https://github.com/Turjo101365/hostel-management-system |
+| **Repository** | <https://github.com/Turjo101365/Hostel-Management-System> |
 
 <p align="center">
   <img src="docs/screens/overview.webp" width="1200" alt="HostelMS home page: &quot;A calm room, a good desk, and people who look out for you&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+## Contents
 
-## In 30 seconds
+- [Overview](#overview)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Request lifecycle](#request-lifecycle)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Reliability](#reliability)
+- [Limitations](#limitations)
+- [Security and privacy](#security-and-privacy)
+- [Credits](#credits)
+- [Team](#team)
 
-- **The problem.** Hostel offices juggle room allocation, fees, mess menus, repairs, visitors and leave on paper and spreadsheets.
-- **What we built.** A React single-page app with a student portal and a staff dashboard, backed by an Express + SQL Server API.
-- **How it works.** JWT-authenticated REST endpoints for every module; passwords hashed with bcrypt; e-mail through Nodemailer.
-- **Where it stands.** Live on Render with students, rooms, blocks, wardens, visitors, payments, fee structure, mess menu, maintenance and leave modules.
+## Overview
 
-## How it works
+Hostel offices juggle room allocation, fees, mess menus, repairs, visitors and leave on paper and spreadsheets. HostelMS gives students a portal to find, book and pay for a room, and gives wardens and administrators one dashboard for students, rooms, blocks, payments, fees and the mess menu.
 
-```mermaid
-flowchart LR
-  S["Student portal<br/>rooms · fees · meals · repairs · leave"] --> API["Express API<br/>JWT · bcrypt"]
-  W["Staff dashboard<br/>rooms · blocks · wardens · visitors · payments"] --> API
-  API --> DB[("SQL Server<br/>HostelDB")]
-  API --> M["Nodemailer<br/>e-mail"]
-```
+Two rules hold everywhere: **staff routes need an admin token** (every `/api` management route checks the JWT and the Admin role), and **students and staff sign in separately**, each with their own password reset by email.
 
-## What's inside
+### Key features
 
-| For | What they get |
-| --- | --- |
-| Students | Browse and book rooms, pay fees online, see the mess menu, raise maintenance and leave requests |
-| Wardens & admins | Dashboard with charts; manage students, rooms, blocks, wardens, visitors, payments and fee structure |
-| Everyone | Responsive Tailwind UI, light / dark mode, toast notifications and paginated tables |
+- **Public rooms:** browse rooms and their details before signing in, and request a booking.
+- **Student portal:** register, book and pay for a room, see the mess menu, raise maintenance and leave requests, track everything on a dashboard.
+- **Staff dashboard:** charts and counts; manage students, rooms, blocks, booking requests, payments, fee structure, mess menu and admins.
+- **Admin invitations:** invite new admins by email.
+- **Password reset:** time-limited email codes for students and staff.
+- **UI:** responsive Tailwind layout, light / dark mode, toasts and paginated tables.
+
+### Endpoints
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/auth/register`, `/login`, `/forgot-password`, `/reset-password`; `GET` / `PUT /api/auth/me` | Staff accounts and profile |
+| `POST /api/student-auth/register`, `/login`, `/forgot-password`, `/reset-password`; `GET /api/student-auth/me` | Student accounts |
+| `GET /api/public/rooms`, `/api/public/rooms/{id}`, `POST /api/public/rooms/{id}/book` | Public room list, details and booking request |
+| `GET /api/student/dashboard`, `POST /api/student/bookings/checkout` | Student dashboard and room payment |
+| `/api/students`, `/api/rooms`, `/api/blocks`, `/api/payments`, `/api/mess` | Admin-only management (list, create, update, delete) |
+| `/api/booking-requests`, `/api/bookings`, `/api/admins`, `/api/dashboard`, `POST /api/invite-admin` | Admin-only bookings, admins, dashboard and invitations |
+| `GET /api/health` | Up check |
 
 ## Screenshots
 
@@ -54,345 +82,108 @@ Every page, one picture each. Captured from the live site. Its database was unre
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/admin-login.webp" alt="Staff login"><br><sub><b>Staff login</b></sub></td></tr>
 </table>
 
-## Tech stack
+## Architecture
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 18, Vite, React Router 6, Axios, Tailwind CSS 3, Recharts, lucide-react |
-| Backend | Node.js, Express 5, JWT, bcrypt, Nodemailer |
-| Database | Microsoft SQL Server (`mssql`), schema in `backend/HostelDB.sql` |
+```mermaid
+flowchart LR
+    S["Student"] --> W["React SPA"]
+    A["Warden / admin"] --> W
+    W -- "REST + JWT" --> X["Express 5 API"]
+    X --> AU["Auth: staff and student<br/>bcrypt · JWT · roles"]
+    X --> R["Admin router<br/>JWT + Admin role"]
+    X --> P["Public and student routes"]
+    AU --> DB[("SQL Server<br/>HostelDB")]
+    R --> DB
+    P --> DB
+    X --> M["Nodemailer<br/>reset codes, invitations"]
+```
+
+| File | Responsibility |
+|---|---|
+| `backend/index.js` | Express app: auth, public, student and admin routes, error handler |
+| `backend/HostelDB.sql`, `init-db.js`, `migrate.js` | SQL Server schema (users, invitations, blocks, rooms, students, payments, bookings, mess menu) and setup |
+| `backend/src/` | Earlier modular controllers and models (rooms, payments, students) |
+| `src/pages/` | Home, public rooms, student portal, staff dashboard and management pages |
+| `src/auth/`, `src/services/` | Auth context and API client |
+| `src/components/`, `src/theme/` | Layout, tables, charts, light / dark theme |
+
+## Request lifecycle
+
+A student booking a room:
+
+```mermaid
+sequenceDiagram
+    participant S as Student
+    participant W as SPA
+    participant A as API
+    participant D as SQL Server
+    S->>W: choose a room
+    W->>A: POST /api/public/rooms/{id}/book
+    A->>D: create a booking request
+    S->>W: pay for the room
+    W->>A: POST /api/student/bookings/checkout (student JWT)
+    A->>D: record the payment
+    Note over A,D: a warden approves the request in the staff dashboard
+    W->>A: GET /api/student/dashboard
+    A-->>W: room, payment and request status
+```
 
 ## Quick start
 
 ```bash
-npm install && npm run dev                 # frontend → http://localhost:5173
-cd backend && npm install && node index.js  # API (configure SQL Server in backend/.env)
+npm install && npm run dev                    # frontend → http://localhost:5173
+cd backend && npm install
+cp .env.example .env                          # SQL Server, JWT_SECRET, SMTP
+npm run migrate && npm start                  # API on http://localhost:5000
 ```
+
+Needs a reachable SQL Server instance; the schema is in `backend/HostelDB.sql`.
+
+## Configuration
+
+Settings come from `backend/.env`; see `backend/.env.example`.
+
+| Var | Default | Meaning |
+|---|---|---|
+| `PORT`, `CLIENT_ORIGIN` | `5000`, `http://localhost:5173` | API port and allowed origin |
+| `DB_SERVER`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | `localhost`, `1433`, `HostelDB`, `sa` | SQL Server |
+| `DB_ENCRYPT`, `DB_TRUST_CERTIFICATE` | `false`, `true` | Connection security |
+| `JWT_SECRET` | — | Signs session tokens |
+| `RESET_CODE_TTL_MINUTES` | `15` | Password-reset code lifetime |
+| `SMTP_SERVICE`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail | Email for reset codes and invitations |
+
+## Reliability
+
+| Layer | What it does |
+|---|---|
+| Roles | One admin router applies JWT and Admin-role checks to every management route |
+| Errors | A central error handler returns clean messages |
+| Database | Parameterised queries through `mssql` |
+| Setup | `init-db.js` and `migrate.js` create and update the schema |
 
 ## Limitations
 
-- Running the API needs a reachable SQL Server instance and its connection settings in `backend/.env`.
+- The API needs a reachable SQL Server; the live demo's database was unreachable when the screenshots were taken, so the room list shows its error message.
 - Online payment is recorded in the system; no real payment gateway is connected.
+- There is no automated test suite yet.
+
+## Security and privacy
+
+- Passwords are hashed with bcrypt; sessions are JWTs; staff and student accounts are separate.
+- Reset codes expire after 15 minutes.
+- Keep database and SMTP credentials in `backend/.env` and out of git.
+
+## Credits
+
+- Open-source packages: React, React Router, Axios, Tailwind CSS, Recharts, lucide-react; Express, mssql, bcrypt, jsonwebtoken, Nodemailer.
+- Original specification and notes: [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+- License: none yet; all rights reserved by the author until one is added.
 
 ## Team
 
 | Name | Role | GitHub |
-| --- | --- | --- |
+|---|---|---|
 | Tanmoy Chowdhury Turjo | Developer | [@Turjo101365](https://github.com/Turjo101365) |
-
-## Licence
-
-No licence file has been added yet; all rights reserved by the authors until one is.
-
-## Full technical documentation
-
-The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
-
-<details>
-<summary><b>Open the full documentation</b></summary>
-
-# Hostel Management System
-1. Folder Structure
-
-```
-src/
-├── components/
-│   ├── common/
-│   │   ├── Button.jsx
-│   │   ├── Card.jsx
-│   │   ├── Modal.jsx
-│   │   ├── Table.jsx
-│   │   ├── Input.jsx
-│   │   ├── Select.jsx
-│   │   ├── Badge.jsx
-│   │   ├── Loader.jsx
-│   │   ├── Toast.jsx
-│   │   └── Pagination.jsx
-│   ├── layout/
-│   │   ├── Sidebar.jsx
-│   │   ├── Navbar.jsx
-│   │   └── Layout.jsx
-│   └── charts/
-│       └── StatsChart.jsx
-├── pages/
-│   ├── Dashboard.jsx
-│   ├── Students.jsx
-│   ├── Rooms.jsx
-│   ├── Blocks.jsx
-│   ├── Wardens.jsx
-│   ├── Visitors.jsx
-│   ├── Payments.jsx
-│   ├── FeeStructure.jsx
-│   ├── MessMenu.jsx
-│   ├── Maintenance.jsx
-│   └── LeaveRequests.jsx
-├── services/
-│   ├── api.js
-│   └── studentService.js
-│   ├── roomService.js
-│   ├── blockService.js
-│   ├── wardenService.js
-│   ├── visitorService.js
-│   ├── paymentService.js
-│   ├── feeService.js
-│   ├── messService.js
-│   ├── maintenanceService.js
-│   └── leaveService.js
-├── contexts/
-│   └── AuthContext.jsx
-├── hooks/
-│   ├── useAuth.js
-│   └── useFetch.js
-├── utils/
-│   └── helpers.js
-├── App.jsx
-├── main.jsx
-└── index.css
-```
-
-## 2. UI/UX Specification
-
-### Color Palette
-
-**Light Mode:**
-- Primary: `#1E3A5F` (Deep Navy Blue)
-- Primary Light: `#2D5A8A`
-- Secondary: `#F59E0B` (Amber/Gold)
-- Accent: `#10B981` (Emerald Green)
-- Background: `#F8FAFC` (Light Gray)
-- Surface: `#FFFFFF` (White)
-- Text Primary: `#1E293B` (Slate 800)
-- Text Secondary: `#64748B` (Slate 500)
-- Border: `#E2E8F0` (Slate 200)
-- Error: `#EF4444` (Red)
-- Warning: `#F59E0B` (Amber)
-- Success: `#10B981` (Green)
-
-**Dark Mode:**
-- Primary: `#3B82F6` (Blue)
-- Background: `#0F172A` (Slate 900)
-- Surface: `#1E293B` (Slate 800)
-- Text Primary: `#F1F5F9` (Slate 100)
-- Text Secondary: `#94A3B8` (Slate 400)
-
-### 3.Typography
-
-- **Font Family**: `'Inter', sans-serif` (Primary), `'Poppins', sans-serif` (Headings)
-- **Headings**: 
-  - H1: 32px, font-weight: 700
-  - H2: 24px, font-weight: 600
-  - H3: 20px, font-weight: 600
-  - H4: 16px, font-weight: 600
-- **Body**: 14px, font-weight: 400
-- **Small**: 12px, font-weight: 400
-
-###   4. Layout Structure
-
-- **Sidebar**: Fixed left, 260px width (desktop), collapsible on mobile
-- **Navbar**: Fixed top, 64px height
-- **Content Area**: Fluid, padding 24px
-- **Responsive Breakpoints**:
-  - Mobile: < 768px
-  - Tablet: 768px - 1024px
-  - Desktop: > 1024px
-
-### Spacing System
-
-- xs: 4px
-- sm: 8px
-- md: 16px
-- lg: 24px
-- xl: 32px
-- 2xl: 48px
-
-### Components Specification
-
-**1. Sidebar Navigation**
-- Logo at top with app name
-- Navigation items with icons
-- Active state: Primary color background with white text
-- Hover state: Light primary background
-- Collapsible on mobile with hamburger menu
-
-**2. Navbar**
-- Search bar (optional)
-- Dark mode toggle
-- User profile dropdown
-- Mobile menu toggle
-
-**3. Dashboard Cards**
-- White background with subtle shadow
-- Icon in colored circle
-- Title (small, uppercase)
-- Value (large, bold)
-- Optional trend indicator
-
-**4. Data Tables**
-- Striped rows
-- Hover effect
-- Sortable columns
-- Pagination at bottom
-- Action buttons (Edit, Delete, View)
-
-**5. Forms**
-- Label above input
-- Input with border
-- Focus state: Primary color border
-- Error state: Red border with error message
-- Submit button at bottom
-
-**6. Modal Dialogs**
-- Centered overlay
-- White background
-- Close button at top right
-- Action buttons at bottom
-
-**7. Status Badges**
-- Rounded pills
-- Color coded:
-  - Active/Approved: Green
-  - Pending: Amber
-  - Inactive/Rejected: Red
-  - Info: Blue
-
-## 5. Pages Specification
-
-### 5.1 Dashboard
-- **Stats Cards**: Total Students, Total Rooms, Occupied Rooms, Pending Requests
-- **Recent Payments Table**: Last 5 payments
-- **Quick Actions**: Add Student, Add Room, View Requests
-- **Charts**: Room occupancy pie chart
-
-### 5.2 Student Management
-- **List View**: Table with all students
-- **Search**: By name, student ID
-- **Filters**: By room, status
-- **Actions**: Add, Edit, Delete, Assign Room
-- **Fields**: Student ID, Name, Room ID, Guardian Contact, Status
-- **Modal Form**: Add/Edit student with validation
-
-### 5.3 Room Management
-- **List View**: All rooms with details
-- **Filters**: By block, by type, by availability
-- **Actions**: Add, Edit, Delete
-- **Fields**: Room ID, Room Number, Capacity, Current Occupancy, Type, Hostel Block
-- **Status Indicators**: Available (green), Full (red), Partial (amber)
-
-### 5.4 Hostel Block Management
-- **List View**: All blocks
-- **Actions**: Add, Edit, Delete
-- **Fields**: Block ID, Block Name, Total Rooms, Warden ID
-
-### 5.5 Warden Management
-- **List View**: All wardens
-- **Actions**: Add, Edit, Delete
-- **Fields**: Warden ID, Name, Contact, Block Assigned
-
-### 5.6 Visitor Log
-- **Check-in Form**: Visitor details, student visited, purpose
-- **Check-out**: Record exit time
-- **History Table**: All visitor records
-- **Filters**: By date, by student
-
-### 5.7 Payment Management
-- **Record Payment Form**: Student, amount, month
-- **Payment History**: All payments
-- **Filters**: By month, by student
-- **Fields**: Payment ID, Student ID, Amount, Payment Date, Month
-
-### 5.8 Fee Structure
-- **Fee Types List**: All fee types
-- **Add/Edit Form**: Fee type, amount
-- **Fields**: Fee ID, Type, Amount
-
-### 5.9 Mess Menu
-- **Weekly View**: Monday - Sunday
-- **Meal Types**: Breakfast, Lunch, Dinner
-- **Edit Mode**: Add/edit items per meal
-- **Fields**: Menu ID, Day, Meal Type, Items
-
-### 5.10 Maintenance Requests
-- **Request Form**: Room, issue type, description
-- **Request List**: All requests with status
-- **Status Update**: Mark as In Progress, Completed
-- **Filters**: By status, by room
-- **Fields**: Request ID, Room ID, Issue Type, Date Reported, Status
-
-### 5.11 Leave Request System
-- **Apply Leave Form**: From date, To date, Reason
-- **My Requests**: Student's own requests
-- **All Requests**: Admin view with approve/reject
-- **Fields**: Leave ID, Student ID, From Date, To Date, Reason, Status
-
-## 6. API Endpoints (Assumed)
-
-All endpoints assumed to exist at base URL: `http://localhost:5000/api`
-
-```
-Students:    /students, /students/:id
-Rooms:       /rooms, /rooms/:id
-Blocks:      /blocks, /blocks/:id
-Wardens:     /wardens, /wardens/:id
-Visitors:    /visitors, /visitors/:id
-Payments:    /payments, /payments/:id
-Fees:        /fees, /fees/:id
-Mess:        /mess, /mess/:id
-Maintenance: /maintenance, /maintenance/:id
-Leaves:      /leaves, /leaves/:id
-Dashboard:   /dashboard/stats
-```
-
-## 7. Functionality Specification
-
-### Core Features
-1. **CRUD Operations**: Create, Read, Update, Delete for all entities
-2. **Navigation**: React Router with protected routes
-3. **Data Fetching**: Axios with interceptors for auth
-4. **Form Validation**: Client-side validation for all forms
-5. **Loading States**: Skeleton loaders during data fetch
-6. **Error Handling**: Toast notifications for errors
-7. **Responsive Design**: Mobile-first approach
-8. **Dark Mode**: Toggle between light/dark themes
-
-### User Interactions
-- Click sidebar items to navigate
-- Click "Add" button to open create modal
-- Click table row action buttons for edit/delete
-- Click status badges to filter
-- Submit forms with validation feedback
-- Toggle dark mode from navbar
-
-### Data Handling
-- Mock data for demonstration
-- LocalStorage for theme preference
-- Context for auth state
-
-## 8. Acceptance Criteria
-
-1. ✅ Application builds without errors
-2. ✅ All 11 pages are accessible via navigation
-3. ✅ CRUD forms work with mock data
-4. ✅ Tables display data with pagination
-5. ✅ Dark mode toggle works
-6. ✅ Responsive on mobile/tablet/desktop
-7. ✅ Toast notifications appear for actions
-8. ✅ Loading states show during data fetch
-9. ✅ Forms validate input before submission
-10. ✅ Navigation highlights active page
-
-## 9. Installation & Running
-
-```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-```
-
-The application will be available at `http://localhost:5173`
-
-</details>
 
 ---
 
