@@ -188,3 +188,19 @@ Settings come from `backend/.env`; see `backend/.env.example`.
 ---
 
 <p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
+
+## Docker
+
+GitHub Actions (`.github/workflows/docker-publish.yml`) builds two images on every push and pushes them to Docker Hub from `main` and from `v*` tags:
+
+| Image | What it runs | Port |
+|---|---|---|
+| `<dockerhub-user>/hostel-web` | the React frontend, served by nginx | 8080 |
+| `<dockerhub-user>/hostel-api` | the Express API in `backend/` | 5000 |
+
+```bash
+docker run -p 5000:5000 --env-file backend/.env <dockerhub-user>/hostel-api
+docker run -p 8080:8080 <dockerhub-user>/hostel-web
+```
+
+The API needs a reachable SQL Server (`DB_SERVER`, `DB_USER`, `DB_PASS`, `DB_NAME`, plus `JWT_SECRET` and the `SMTP_*` settings). Pass them at run time; `.env` files are kept out of the images. The frontend calls `http://<same host>:5000/api` unless you build it with `--build-arg VITE_API_BASE_URL=https://your-api/api`.
