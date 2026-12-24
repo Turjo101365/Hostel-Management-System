@@ -54,6 +54,7 @@ Two rules hold everywhere: **staff routes need an admin token** (every `/api` ma
 
 - **Public rooms:** browse rooms and their details before signing in, and request a booking.
 - **Student portal:** register, book and pay for a room, see the mess menu, raise maintenance and leave requests, track everything on a dashboard.
+- **Room change:** students ask for another room with a reason; an admin picks a free bed or rejects with a note, and both bed counts follow.
 - **Staff dashboard:** charts and counts; manage students, rooms, blocks, booking requests, payments, fee structure, mess menu and admins.
 - **Admin invitations:** invite new admins by email.
 - **Password reset:** time-limited email codes for students and staff.

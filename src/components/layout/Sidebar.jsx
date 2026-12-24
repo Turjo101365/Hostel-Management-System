@@ -24,6 +24,7 @@ const adminNavItems = [
   { path: '/admin/rooms', label: 'Rooms', icon: DoorOpen },
   { path: '/admin/blocks', label: 'Hostel Blocks', icon: Building2 },
   { path: '/admin/bookings', label: 'Bookings', icon: ClipboardCheck },
+  { path: '/admin/room-changes', label: 'Room Changes', icon: ArrowLeftRight },
   { path: '/admin/payments', label: 'Payments', icon: CreditCard },
   { path: '/admin/fees', label: 'Fee Structure', icon: Receipt },
   { path: '/admin/mess', label: 'Mess Menu', icon: Utensils },
