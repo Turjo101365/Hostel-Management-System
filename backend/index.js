@@ -24,6 +24,7 @@ const {
 } = require("./src/utils/values");
 const { randomInt, randomFromList, shuffleItems } = require("./src/utils/random");
 const { asyncHandler } = require("./src/utils/asyncHandler");
+const { CLIENT_ORIGINS, LOCAL_ORIGIN_REGEX } = require("./src/config/cors");
 
 const app = express();
 
@@ -37,16 +38,6 @@ const FIXED_SUPER_ADMIN_PASSWORD_HASH =
   "$2b$10$c9e7.XiRARrD06b6EO4/UeQ3evi71IL2RscUXmzadNkR3ltYbNY0e";
 const LEGACY_FIXED_SUPER_ADMIN_PASSWORD_HASH =
   "$2b$10$BMj2WlbGqsYJvOL7LqGlGe7FhR72qhjUQCcjXvVXfox0wbP.JX40i";
-const CLIENT_ORIGINS = [
-  process.env.CLIENT_ORIGIN,
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "http://localhost:3000",
-].filter(Boolean);
-
-const LOCAL_ORIGIN_REGEX =
-  /^https?:\/\/((localhost|127\.0\.0\.1)|((10|192\.168)\.\d{1,3}\.\d{1,3})|(172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}))(:\d+)?$/i;
-
 app.use(
   cors({
     origin(origin, callback) {
