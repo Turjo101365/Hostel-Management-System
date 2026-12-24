@@ -53,9 +53,9 @@ Two rules hold everywhere: **staff routes need an admin token** (every `/api` ma
 ### Key features
 
 - **Public rooms:** browse rooms and their details before signing in, and request a booking.
-- **Student portal:** register, book and pay for a room, see the mess menu, raise maintenance and leave requests, track everything on a dashboard.
+- **Student portal:** register, book and pay for a room, ask for another room, track everything on a dashboard.
 - **Room change:** students ask for another room with a reason; an admin picks a free bed or rejects with a note, and both bed counts follow.
-- **Staff dashboard:** charts and counts; manage students, rooms, blocks, booking requests, payments, fee structure, mess menu and admins.
+- **Staff dashboard:** charts and counts; manage students, rooms, blocks, booking requests, payments, fee structure, repairs, leave requests, mess menu and admins.
 - **Admin invitations:** invite new admins by email.
 - **Password reset:** time-limited email codes for students and staff.
 - **UI:** responsive Tailwind layout, light / dark mode, toasts and paginated tables.
@@ -73,6 +73,7 @@ Two rules hold everywhere: **staff routes need an admin token** (every `/api` ma
 | `/api/students`, `/api/rooms`, `/api/blocks`, `/api/payments`, `/api/mess` | Admin-only management (list, create, update, delete) |
 | `/api/fees` | Admin-only fee structure (list, create, update, delete) |
 | `/api/maintenance` | Admin-only repair requests per room |
+| `/api/leaves` | Admin-only leave requests of students |
 | `/api/booking-requests`, `/api/bookings`, `/api/admins`, `/api/dashboard`, `POST /api/invite-admin` | Admin-only bookings, admins, dashboard and invitations |
 | `GET /api/health` | Up check |
 
