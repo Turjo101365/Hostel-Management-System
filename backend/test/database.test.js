@@ -25,6 +25,7 @@ const bookAndPay = async (hostel) => {
 
   const dashboard = await hostel.get("/api/student/dashboard", student.token);
   assert.ok(dashboard.body.profile.room_id, "the student has a room");
+  return booked.body.payment.id;
 };
 
 describe("a database made from HostelDB.sql", options, () => {
@@ -36,6 +37,27 @@ describe("a database made from HostelDB.sql", options, () => {
   after(() => hostel?.stop());
 
   it("lets a student book a room and an admin approve the payment", () => bookAndPay(hostel));
+
+  it("does not reject the payment of a completed booking", async () => {
+    const paymentId = await bookAndPay(hostel);
+    const reply = await hostel.put(`/api/payments/${paymentId}/reject`, { reason: "Too late" }, hostel.adminToken);
+    assert.equal(reply.status, 409);
+
+    const payments = await hostel.get("/api/payments", hostel.adminToken);
+    assert.equal(payments.body.find((payment) => (payment.id ?? payment.payment_id) === paymentId).status, "Approved");
+  });
+
+  it("rejects a payment that waits for review", async () => {
+    const student = await hostel.addStudent();
+    const waiting = await hostel.post(
+      "/api/payments",
+      { student_id: student.id, amount: 80, payment_date: "2026-02-01", month: "February 2026", status: "Pending" },
+      hostel.adminToken
+    );
+    const reply = await hostel.put(`/api/payments/${waiting.body.id ?? waiting.body.payment_id}/reject`, { reason: "Wrong amount" }, hostel.adminToken);
+    assert.equal(reply.status, 200, reply.body.message);
+    assert.equal(reply.body.payment.status, "Rejected");
+  });
 
   it("stores a payment added by an admin", async () => {
     const student = await hostel.addStudent();
