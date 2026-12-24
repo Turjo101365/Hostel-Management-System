@@ -28,6 +28,7 @@ import StudentForgotPassword from './pages/StudentForgotPassword'
 import StudentResetPassword from './pages/StudentResetPassword'
 import StudentDashboard from './pages/StudentDashboard'
 import StudentRoomPayment from './pages/StudentRoomPayment'
+import StudentRepairs from './pages/StudentRepairs'
 import StudentRoomChange from './pages/StudentRoomChange'
 import ProtectedRoute from './auth/ProtectedRoute'
 import { AuthProvider, getDashboardPathForRole, useAuth } from './auth/AuthContext'
@@ -126,6 +127,7 @@ const AppContent = () => {
           <Route path="dashboard" element={<Navigate to="/student" replace />} />
           <Route path="payment" element={<StudentRoomPayment />} />
           <Route path="room-change" element={<StudentRoomChange />} />
+          <Route path="repairs" element={<StudentRepairs />} />
           <Route path="profile" element={<ProfileSettings />} />
         </Route>
       </Route>
