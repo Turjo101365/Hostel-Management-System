@@ -53,4 +53,24 @@ describe("staff lists", options, () => {
     assert.deepEqual(replies.map((reply) => reply.status), [201, 201, 201, 201, 201]);
     assert.equal(new Set(replies.map((reply) => reply.body.id)).size, 5);
   });
+
+  it("keeps the repair requests and counts the open ones", async () => {
+    const [d201, t301] = await hostel.query("SELECT Room_id AS id FROM Room WHERE Room_Number IN ('D-201', 'T-301') ORDER BY Room_Number");
+    const first = { room_id: d201.id, issue_type: "Broken fan", date_reported: "2026-03-01", status: "Pending" };
+    await walkThrough("/api/maintenance", {
+      first,
+      second: { room_id: t301.id, issue_type: "Leaking tap", date_reported: "2026-03-02", status: "In Progress" },
+      wrong: [{ room_id: 99999 }, { issue_type: "" }, { date_reported: "2026-02-31" }, { status: "Lost" }],
+    });
+
+    const openRepairs = async () => (await hostel.get("/api/dashboard/summary", hostel.adminToken)).body.pendingMaintenance;
+    assert.equal(await openRepairs(), 0);
+    await hostel.post("/api/maintenance", first, hostel.adminToken);
+    await hostel.post("/api/maintenance", { ...first, status: "Completed" }, hostel.adminToken);
+    assert.equal(await openRepairs(), 1);
+
+    const removed = await hostel.remove(`/api/rooms/${d201.id}`, hostel.adminToken);
+    assert.equal(removed.status, 200, removed.body.message);
+    assert.deepEqual((await hostel.get("/api/maintenance", hostel.adminToken)).body, []);
+  });
 });

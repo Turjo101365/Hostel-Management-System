@@ -4,6 +4,7 @@ const { roomSelectQuery } = require("../database/selects");
 const { normalizeString, parsePositiveInt } = require("../utils/values");
 const sql = require("mssql");
 const { getRoomById } = require("../database/lookups");
+const { ensureMaintenanceTable } = require("../database/maintenanceTable");
 const { getStudentCountForRoom } = require("../services/roomAvailability");
 
 const registerRoomRoutes = (router) => {
@@ -196,8 +197,9 @@ const registerRoomRoutes = (router) => {
         return;
       }
 
+      await ensureMaintenanceTable();
       await executeQuery(
-        "DELETE FROM Room WHERE Room_id = @roomId",
+        "DELETE FROM Maintenance WHERE Room_id = @roomId; DELETE FROM Room WHERE Room_id = @roomId;",
         (request) => request.input("roomId", sql.Int, roomId)
       );
 
