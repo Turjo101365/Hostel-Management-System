@@ -8,7 +8,7 @@ const { asyncHandler } = require("./src/utils/asyncHandler");
 const { CLIENT_ORIGINS, LOCAL_ORIGIN_REGEX } = require("./src/config/cors");
 const { PUBLIC_ROOM_CATEGORIES, PUBLIC_ROOM_CATEGORY_LABELS } = require("./src/data/publicRooms");
 const { missingDatabaseConfigMessage, hasDatabaseConfig, getPool } = require("./src/database/pool");
-const { executeQuery, queryRows, queryOne, getNextId } = require("./src/database/query");
+const { queryRows, queryOne, getNextId } = require("./src/database/query");
 const { STUDENT_TABLE, publicRoomShowcaseSelectQuery } = require("./src/database/selects");
 const { getPublicRoomById, getPaymentById, getBookingById } = require("./src/database/lookups");
 const { ensureUserColumns, ensureAdminInvitationsTable, ensureFixedSuperAdminAccount } = require("./src/database/usersTable");
@@ -16,7 +16,6 @@ const { ensureStudentsTable } = require("./src/database/studentsTable");
 const { ensurePublicRoomShowcaseTable } = require("./src/database/publicRoomsTable");
 const { ensureDefaultRoomInventory } = require("./src/services/roomInventory");
 const { refreshPublicRoomAvailability, startPublicRoomAvailabilityRefreshLoop } = require("./src/services/publicRoomRefresh");
-const { getDisplayName, getAdminRole } = require("./src/utils/people");
 const { authenticateToken, authorizeRoles } = require("./src/middleware/auth");
 const {
   registerUser,
@@ -43,6 +42,7 @@ const registerStudentRoutes = require("./src/api/students");
 const registerPaymentRoutes = require("./src/api/payments");
 const registerBookingRoutes = require("./src/api/bookings");
 const registerMessRoutes = require("./src/api/mess");
+const registerAdminRoutes = require("./src/api/admins");
 
 const app = express();
 
@@ -106,88 +106,7 @@ protectedRouter.get(
 
 registerBookingRoutes(protectedRouter);
 
-protectedRouter.post(
-  "/admin/invite",
-  authorizeRoles("SuperAdmin"),
-  asyncHandler(inviteAdmin)
-);
-
-protectedRouter.get(
-  "/admins",
-  authorizeRoles("SuperAdmin"),
-  asyncHandler(async (req, res) => {
-    await ensureUserColumns();
-
-    const rows = await queryRows(
-      `
-        SELECT
-          id,
-          email,
-          ISNULL(fullName, '') AS fullName,
-          ISNULL(phoneNumber, '') AS phoneNumber,
-          Role AS role,
-          createdAt,
-          lastLogin
-        FROM Users
-        WHERE Role = 'Admin'
-        ORDER BY createdAt DESC, id DESC
-      `
-    );
-
-    res.json(
-      rows.map((row) => ({
-        id: row.id,
-        email: row.email,
-        name: row.fullName || getDisplayName(row.email),
-        phoneNumber: row.phoneNumber || null,
-        role: row.role,
-        createdAt: row.createdAt,
-        lastLogin: row.lastLogin,
-      }))
-    );
-  })
-);
-
-protectedRouter.delete(
-  "/admins/:id",
-  authorizeRoles("SuperAdmin"),
-  asyncHandler(async (req, res) => {
-    await ensureUserColumns();
-
-    const adminId = parsePositiveInt(req.params.id);
-
-    if (!adminId) {
-      res.status(400).json({ message: "A valid admin ID is required." });
-      return;
-    }
-
-    const existingAdmin = await queryOne(
-      `
-        SELECT id, email, Role AS role
-        FROM Users
-        WHERE id = @id
-      `,
-      (request) => request.input("id", sql.Int, adminId)
-    );
-
-    if (!existingAdmin) {
-      res.status(404).json({ message: "Admin account not found." });
-      return;
-    }
-
-    if (getAdminRole(existingAdmin) !== "Admin") {
-      res.status(403).json({ message: "Only standard admin accounts can be removed here." });
-      return;
-    }
-
-    await executeQuery(
-      "DELETE FROM Users WHERE id = @id",
-      (request) => request.input("id", sql.Int, adminId)
-    );
-
-    res.json({ message: "Admin account removed successfully." });
-  })
-);
+registerAdminRoutes(protectedRouter);
 
 registerStudentRoutes(protectedRouter);
 
