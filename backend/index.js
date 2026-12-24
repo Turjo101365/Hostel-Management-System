@@ -65,6 +65,12 @@ const {
   getMessDayById,
   getRoommateProfilesByStudentId,
 } = require("./src/database/lookups");
+const {
+  FIXED_SUPER_ADMIN_EMAIL,
+  FIXED_SUPER_ADMIN_NAME,
+  FIXED_SUPER_ADMIN_PASSWORD_HASH,
+  LEGACY_FIXED_SUPER_ADMIN_PASSWORD_HASH,
+} = require("./src/config/superAdmin");
 
 const app = express();
 
@@ -72,12 +78,6 @@ const PORT = Number(process.env.PORT || 5000);
 const JWT_SECRET = resolveJwtSecret();
 const RESET_CODE_TTL_MINUTES = Number(process.env.RESET_CODE_TTL_MINUTES || 15);
 const resetAttempts = createAttemptLimiter({ max: 5, windowMs: RESET_CODE_TTL_MINUTES * 60 * 1000 });
-const FIXED_SUPER_ADMIN_EMAIL = "feroz.alam4103@gmail.com";
-const FIXED_SUPER_ADMIN_NAME = "Super Admin";
-const FIXED_SUPER_ADMIN_PASSWORD_HASH =
-  "$2b$10$c9e7.XiRARrD06b6EO4/UeQ3evi71IL2RscUXmzadNkR3ltYbNY0e";
-const LEGACY_FIXED_SUPER_ADMIN_PASSWORD_HASH =
-  "$2b$10$BMj2WlbGqsYJvOL7LqGlGe7FhR72qhjUQCcjXvVXfox0wbP.JX40i";
 app.use(
   cors({
     origin(origin, callback) {
