@@ -6,29 +6,15 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 const { normalizeString, normalizeNullableString, parsePositiveInt, isAllowedValue } = require("./src/utils/values");
 const { asyncHandler } = require("./src/utils/asyncHandler");
 const { CLIENT_ORIGINS, LOCAL_ORIGIN_REGEX } = require("./src/config/cors");
-const { DAY_ORDER, DAY_ORDER_CASE, BOOKING_REQUEST_STATUSES, normalizeApprovalStatus } = require("./src/data/statuses");
+const { DAY_ORDER, DAY_ORDER_CASE } = require("./src/data/statuses");
 const { PUBLIC_ROOM_CATEGORIES, PUBLIC_ROOM_CATEGORY_LABELS } = require("./src/data/publicRooms");
 const { missingDatabaseConfigMessage, hasDatabaseConfig, getPool } = require("./src/database/pool");
 const { executeQuery, queryRows, queryOne, getNextId } = require("./src/database/query");
-const {
-  STUDENT_TABLE,
-  publicRoomShowcaseSelectQuery,
-  studentRoomBookingSelectQuery,
-  messSelectQuery,
-  bookingSelectQuery,
-} = require("./src/database/selects");
-const {
-  getRoomById,
-  getPublicRoomById,
-  getPaymentById,
-  getBookingById,
-  getMessDayById,
-} = require("./src/database/lookups");
+const { STUDENT_TABLE, publicRoomShowcaseSelectQuery, messSelectQuery } = require("./src/database/selects");
+const { getPublicRoomById, getPaymentById, getBookingById, getMessDayById } = require("./src/database/lookups");
 const { ensureUserColumns, ensureAdminInvitationsTable, ensureFixedSuperAdminAccount } = require("./src/database/usersTable");
 const { ensureStudentsTable } = require("./src/database/studentsTable");
 const { ensurePublicRoomShowcaseTable } = require("./src/database/publicRoomsTable");
-const { reseedRoommatesForStudent } = require("./src/services/roommates");
-const { getRoomAvailability, getPreferredAvailableRoomForCategory, syncRoomOccupancy } = require("./src/services/roomAvailability");
 const { ensureDefaultRoomInventory } = require("./src/services/roomInventory");
 const { refreshPublicRoomAvailability, startPublicRoomAvailabilityRefreshLoop } = require("./src/services/publicRoomRefresh");
 const { replaceMessMealsForDay } = require("./src/services/messMenu");
@@ -57,6 +43,7 @@ const registerRoomRoutes = require("./src/api/rooms");
 const registerBlockRoutes = require("./src/api/blocks");
 const registerStudentRoutes = require("./src/api/students");
 const registerPaymentRoutes = require("./src/api/payments");
+const registerBookingRoutes = require("./src/api/bookings");
 
 const app = express();
 
@@ -118,198 +105,7 @@ protectedRouter.get(
   })
 );
 
-protectedRouter.get(
-  "/booking-requests",
-  asyncHandler(async (req, res) => {
-    const requestedStatus = normalizeString(req.query.status);
-    const normalizedStatus = requestedStatus
-      ? BOOKING_REQUEST_STATUSES.find(
-          (status) => status.toLowerCase() === requestedStatus.toLowerCase()
-        )
-      : null;
-
-    if (requestedStatus && !normalizedStatus) {
-      res.status(400).json({
-        message: `Invalid status. Allowed values: ${BOOKING_REQUEST_STATUSES.join(", ")}.`,
-      });
-      return;
-    }
-
-    const whereClause = normalizedStatus ? "WHERE sb.Status = @status" : "";
-    const rows = await queryRows(
-      `
-        ${studentRoomBookingSelectQuery}
-        ${whereClause}
-        ORDER BY sb.Booked_At DESC, sb.Booking_Transaction_id DESC
-      `,
-      normalizedStatus
-        ? (request) => request.input("status", sql.NVarChar(20), normalizedStatus)
-        : undefined
-    );
-
-    res.json(rows);
-  })
-);
-
-protectedRouter.put(
-  "/booking-requests/:id",
-  asyncHandler(async (req, res) => {
-    await ensureDefaultRoomInventory();
-    await refreshPublicRoomAvailability();
-
-    const bookingId = parsePositiveInt(req.params.id);
-    const requestedStatus = normalizeString(req.body.status || "Approved");
-    const normalizedStatus =
-      requestedStatus.toLowerCase() === "accepted"
-        ? "Approved"
-        : BOOKING_REQUEST_STATUSES.find(
-            (status) => status.toLowerCase() === requestedStatus.toLowerCase()
-          );
-
-    if (!bookingId) {
-      res.status(400).json({ message: "A valid booking request ID is required." });
-      return;
-    }
-
-    if (!normalizedStatus) {
-      res.status(400).json({
-        message: `Invalid status. Allowed values: ${BOOKING_REQUEST_STATUSES.join(", ")}.`,
-      });
-      return;
-    }
-
-    const existingBooking = await getBookingById(bookingId);
-
-    if (!existingBooking) {
-      res.status(404).json({ message: "Booking request not found." });
-      return;
-    }
-
-    if (existingBooking.status === normalizedStatus) {
-      res.json(existingBooking);
-      return;
-    }
-
-    if (existingBooking.status !== "Pending") {
-      res.status(409).json({ message: "Only pending booking requests can be updated." });
-      return;
-    }
-
-    const student = await queryOne(
-      `
-        SELECT
-          Student_id AS student_id,
-          Room_id AS room_id
-        FROM ${STUDENT_TABLE}
-        WHERE Student_id = @studentId
-      `,
-      (request) => request.input("studentId", sql.Int, existingBooking.student_id)
-    );
-
-    if (!student) {
-      res.status(404).json({ message: "Student account not found." });
-      return;
-    }
-
-    if (normalizedStatus === "Approved") {
-      if (!existingBooking.payment_id) {
-        res.status(400).json({ message: "A payment record is required before approval." });
-        return;
-      }
-
-      const normalizedPaymentStatus = normalizeApprovalStatus(existingBooking.payment_status);
-      if (normalizedPaymentStatus !== "Approved") {
-        res.status(409).json({
-          message:
-            "Payment is still pending. Approve the payment request first, then approve the booking.",
-        });
-        return;
-      }
-    }
-
-    let allocatedRoom = null;
-
-    if (normalizedStatus === "Approved") {
-      allocatedRoom =
-        existingBooking.allocated_room_id
-          ? await getRoomById(existingBooking.allocated_room_id)
-          : await getPreferredAvailableRoomForCategory(existingBooking.requested_room_category);
-
-      if (!allocatedRoom) {
-        await refreshPublicRoomAvailability({ force: true });
-        res.status(409).json({
-          message:
-            "No physical rooms are currently available for this booking. Availability has been refreshed.",
-        });
-        return;
-      }
-
-      const roomAvailability = await getRoomAvailability(allocatedRoom.room_id);
-
-      if (
-        !roomAvailability ||
-        Number(roomAvailability.current_occupancy || 0) >= Number(roomAvailability.capacity || 0)
-      ) {
-        await refreshPublicRoomAvailability({ force: true });
-        res.status(409).json({
-          message: "The selected room was just taken. Please refresh and try approving again.",
-        });
-        return;
-      }
-    }
-
-    const pool = await getPool();
-    const transaction = new sql.Transaction(pool);
-    await transaction.begin();
-
-    try {
-      if (normalizedStatus === "Approved") {
-        await transaction
-          .request()
-          .input("studentId", sql.Int, existingBooking.student_id)
-          .input("roomId", sql.Int, allocatedRoom.room_id)
-          .query(`
-            UPDATE ${STUDENT_TABLE}
-            SET Room_id = @roomId
-            WHERE Student_id = @studentId
-          `);
-      }
-
-      await transaction
-        .request()
-        .input("bookingId", sql.Int, bookingId)
-        .input("status", sql.NVarChar(20), normalizedStatus)
-        .input("roomId", sql.Int, allocatedRoom?.room_id || null)
-        .query(`
-          UPDATE Student_Room_Booking
-          SET Status = @status,
-              Allocated_Room_id = CASE
-                WHEN @status = 'Approved' THEN @roomId
-                ELSE Allocated_Room_id
-              END
-          WHERE Booking_Transaction_id = @bookingId
-        `);
-
-      await transaction.commit();
-    } catch (error) {
-      try {
-        await transaction.rollback();
-      } catch (rollbackError) {
-        // Ignore rollback errors and surface the original failure.
-      }
-      throw error;
-    }
-
-    if (normalizedStatus === "Approved") {
-      await reseedRoommatesForStudent(existingBooking.student_id, allocatedRoom.room_id);
-      await syncRoomOccupancy([student.room_id, allocatedRoom.room_id]);
-      await refreshPublicRoomAvailability({ force: true });
-    }
-
-    const updatedBooking = await getBookingById(bookingId);
-    res.json(updatedBooking);
-  })
-);
+registerBookingRoutes(protectedRouter);
 
 protectedRouter.post(
   "/admin/invite",
@@ -401,15 +197,6 @@ registerRoomRoutes(protectedRouter);
 registerBlockRoutes(protectedRouter);
 
 registerPaymentRoutes(protectedRouter);
-
-protectedRouter.get(
-  "/bookings",
-  asyncHandler(async (req, res) => {
-    await ensurePublicRoomShowcaseTable();
-    const rows = await queryRows(`${bookingSelectQuery} ORDER BY sb.Booked_At DESC, sb.Booking_Transaction_id DESC`);
-    res.json(rows);
-  })
-);
 
 protectedRouter.get(
   "/mess",
