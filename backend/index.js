@@ -43,6 +43,7 @@ const registerPaymentRoutes = require("./src/api/payments");
 const registerBookingRoutes = require("./src/api/bookings");
 const registerMessRoutes = require("./src/api/mess");
 const registerAdminRoutes = require("./src/api/admins");
+const registerDashboardRoutes = require("./src/api/dashboard");
 
 const app = express();
 
@@ -78,31 +79,7 @@ protectedRouter.use(
   })
 );
 
-protectedRouter.get(
-  "/dashboard/summary",
-  asyncHandler(async (req, res) => {
-    const summary = await queryOne(`
-      SELECT
-        (SELECT COUNT(*) FROM ${STUDENT_TABLE}) AS totalStudents,
-        (SELECT COUNT(*) FROM Room) AS totalRooms,
-        (SELECT COUNT(*) FROM Room WHERE Current_Occupancy >= Capacity) AS occupiedRooms,
-        (SELECT COUNT(*) FROM Room WHERE Current_Occupancy < Capacity) AS availableRooms,
-        CAST(0 AS INT) AS pendingMaintenance,
-        (SELECT COUNT(*) FROM Student_Room_Booking WHERE Status = 'Pending') AS pendingBookingRequests,
-        (
-          SELECT COUNT(*)
-          FROM Payment
-          WHERE COALESCE(NULLIF(PaymentStatus, ''), Verification_Status, 'Pending') = 'Pending'
-        ) AS pendingPaymentRequests,
-        (SELECT ISNULL(SUM(Amount), 0) FROM Payment) AS totalCollection
-    `);
-
-    res.json({
-      ...summary,
-      lastUpdatedAt: new Date().toISOString(),
-    });
-  })
-);
+registerDashboardRoutes(protectedRouter);
 
 registerBookingRoutes(protectedRouter);
 
