@@ -458,6 +458,13 @@ const registerPaymentRoutes = (router) => {
         return;
       }
 
+      // The student already lives in the room, so rejecting only the payment would leave both out of step.
+      const booking = await getBookingByPaymentId(paymentId);
+      if (booking?.status === "Approved") {
+        res.status(409).json({ message: "This payment belongs to a completed room booking and can no longer be rejected." });
+        return;
+      }
+
       await executeQuery(
         `
           UPDATE Payment
