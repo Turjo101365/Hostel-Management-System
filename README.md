@@ -67,6 +67,8 @@ Two rules hold everywhere: **staff routes need an admin token** (every `/api` ma
 | `POST /api/student-auth/register`, `/login`, `/forgot-password`, `/reset-password`; `GET /api/student-auth/me` | Student accounts |
 | `GET /api/public/rooms`, `/api/public/rooms/{id}`, `POST /api/public/rooms/{id}/book` | Public room list, details and booking request |
 | `GET /api/student/dashboard`, `POST /api/student/bookings/checkout` | Student dashboard and room payment |
+| `GET` / `POST /api/student/room-changes`, `DELETE /api/student/room-changes/{id}` | Ask for another room, follow or cancel the request |
+| `GET /api/room-changes`, `PUT /api/room-changes/{id}` | Admin-only: approve (with a chosen or the emptiest fitting room) or reject a room change |
 | `/api/students`, `/api/rooms`, `/api/blocks`, `/api/payments`, `/api/mess` | Admin-only management (list, create, update, delete) |
 | `/api/booking-requests`, `/api/bookings`, `/api/admins`, `/api/dashboard`, `POST /api/invite-admin` | Admin-only bookings, admins, dashboard and invitations |
 | `GET /api/health` | Up check |

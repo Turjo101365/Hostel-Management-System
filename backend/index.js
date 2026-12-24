@@ -38,6 +38,7 @@ const registerAdminRoutes = require("./src/api/admins");
 const registerDashboardRoutes = require("./src/api/dashboard");
 const registerPublicRoomRoutes = require("./src/api/publicRooms");
 const registerStudentBookingRoutes = require("./src/api/studentBookings");
+const { registerStudentRoomChangeRoutes, registerRoomChangeRoutes } = require("./src/api/roomChanges");
 
 const app = express();
 
@@ -76,6 +77,8 @@ protectedRouter.use(
 registerDashboardRoutes(protectedRouter);
 
 registerBookingRoutes(protectedRouter);
+
+registerRoomChangeRoutes(protectedRouter);
 
 registerAdminRoutes(protectedRouter);
 
@@ -154,6 +157,8 @@ app.put(
   asyncHandler(updateStudentProfile)
 );
 registerStudentBookingRoutes(app);
+
+registerStudentRoomChangeRoutes(app);
 
 registerPublicRoomRoutes(app);
 
