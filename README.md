@@ -148,7 +148,7 @@ Settings come from `backend/.env`; see `backend/.env.example`.
 | `PORT`, `CLIENT_ORIGIN` | `5000`, `http://localhost:5173` | API port and allowed origin |
 | `DB_SERVER`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | `localhost`, `1433`, `HostelDB`, `sa` | SQL Server |
 | `DB_ENCRYPT`, `DB_TRUST_CERTIFICATE` | `false`, `true` | Connection security |
-| `JWT_SECRET` | — | Signs session tokens |
+| `JWT_SECRET` | random per run in development | Signs session tokens. Required in production: the API does not start without it |
 | `RESET_CODE_TTL_MINUTES` | `15` | Password-reset code lifetime |
 | `SMTP_SERVICE`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail | Email for reset codes and invitations |
 
@@ -160,6 +160,7 @@ Settings come from `backend/.env`; see `backend/.env.example`.
 | Errors | A central error handler returns clean messages |
 | Database | Parameterised queries through `mssql` |
 | Setup | `init-db.js` and `migrate.js` create and update the schema |
+| Password reset | Secure random six-digit code, stored hashed, blocked after 5 wrong tries; the code is only shown on screen in development |
 
 ## Limitations
 
