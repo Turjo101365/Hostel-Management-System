@@ -7,12 +7,20 @@ const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
+const {
+  buildResetResponse,
+  createAttemptLimiter,
+  generateResetCode,
+  hashesMatch,
+  resolveJwtSecret,
+} = require("./src/utils/security");
 
 const app = express();
 
 const PORT = Number(process.env.PORT || 5000);
-const JWT_SECRET = process.env.JWT_SECRET || "change-this-jwt-secret";
+const JWT_SECRET = resolveJwtSecret();
 const RESET_CODE_TTL_MINUTES = Number(process.env.RESET_CODE_TTL_MINUTES || 15);
+const resetAttempts = createAttemptLimiter({ max: 5, windowMs: RESET_CODE_TTL_MINUTES * 60 * 1000 });
 const FIXED_SUPER_ADMIN_EMAIL = "feroz.alam4103@gmail.com";
 const FIXED_SUPER_ADMIN_NAME = "Super Admin";
 const FIXED_SUPER_ADMIN_PASSWORD_HASH =
@@ -2233,9 +2241,6 @@ const getAdminRole = (user) => {
 const hashResetCode = (code) =>
   crypto.createHash("sha256").update(code).digest("hex");
 
-const generateResetCode = () =>
-  String(Math.floor(100000 + Math.random() * 900000));
-
 const getClientOrigin = () =>
   normalizeString(process.env.CLIENT_ORIGIN) || "http://localhost:5173";
 
@@ -2697,16 +2702,14 @@ const forgotPassword = async (req, res) => {
     expiresAt,
   });
 
-  res.json({
-    message: emailResult.delivered
-      ? "A reset code has been sent to your email."
-      : "Reset code generated. Configure SMTP to deliver emails automatically.",
+  const { status, body } = buildResetResponse({
     email,
-    emailSent: emailResult.delivered,
-    previewResetCode: emailResult.previewOnly ? resetCode : undefined,
-    deliveryError: emailResult.delivered ? undefined : emailResult.failureReason,
-    expiresAt: expiresAt.toISOString(),
+    code: resetCode,
+    expiresAt,
+    emailResult,
+    sentMessage: "A reset code has been sent to your email.",
   });
+  res.status(status).json(body);
 };
 
 const resetPassword = async (req, res) => {
@@ -2761,13 +2764,20 @@ const resetPassword = async (req, res) => {
     return;
   }
 
-  const incomingCodeHash = hashResetCode(code);
+  const attemptKey = `user:${email}`;
 
-  if (incomingCodeHash !== userRecord.passwordResetCodeHash) {
+  if (resetAttempts.isBlocked(attemptKey)) {
+    res.status(429).json({ message: "Too many wrong codes. Please wait a few minutes and request a new one." });
+    return;
+  }
+
+  if (!hashesMatch(hashResetCode(code), userRecord.passwordResetCodeHash)) {
+    resetAttempts.fail(attemptKey);
     res.status(400).json({ message: "The reset code is invalid." });
     return;
   }
 
+  resetAttempts.clear(attemptKey);
   const passwordHash = await bcrypt.hash(password, 10);
 
   await pool
@@ -3164,16 +3174,14 @@ const forgotStudentPassword = async (req, res) => {
     expiresAt,
   });
 
-  res.json({
-    message: emailResult.delivered
-      ? "A reset code has been sent to the student's email."
-      : "Reset code generated. Configure SMTP to deliver emails automatically.",
+  const { status, body } = buildResetResponse({
     email,
-    emailSent: emailResult.delivered,
-    previewResetCode: emailResult.previewOnly ? resetCode : undefined,
-    deliveryError: emailResult.delivered ? undefined : emailResult.failureReason,
-    expiresAt: expiresAt.toISOString(),
+    code: resetCode,
+    expiresAt,
+    emailResult,
+    sentMessage: "A reset code has been sent to the student's email.",
   });
+  res.status(status).json(body);
 };
 
 const resetStudentPassword = async (req, res) => {
@@ -3228,11 +3236,20 @@ const resetStudentPassword = async (req, res) => {
     return;
   }
 
-  if (hashResetCode(code) !== studentRecord.PasswordResetCodeHash) {
+  const attemptKey = `student:${email}`;
+
+  if (resetAttempts.isBlocked(attemptKey)) {
+    res.status(429).json({ message: "Too many wrong codes. Please wait a few minutes and request a new one." });
+    return;
+  }
+
+  if (!hashesMatch(hashResetCode(code), studentRecord.PasswordResetCodeHash)) {
+    resetAttempts.fail(attemptKey);
     res.status(400).json({ message: "The reset code is invalid." });
     return;
   }
 
+  resetAttempts.clear(attemptKey);
   const passwordHash = await bcrypt.hash(password, 10);
 
   await pool
