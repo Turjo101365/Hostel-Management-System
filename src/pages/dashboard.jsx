@@ -151,7 +151,7 @@ const Dashboard = () => {
   const metrics = [
     { label: 'Students', value: summary?.totalStudents || 0, note: 'Living in the hostel', to: '/admin/students' },
     { label: 'Rooms', value: summary?.totalRooms || 0, note: 'Across all blocks', to: '/admin/rooms' },
-    { label: 'Occupied', value: summary?.occupiedRooms || 0, note: 'Rooms with residents', to: '/admin/rooms' },
+    { label: 'Full rooms', value: summary?.occupiedRooms || 0, note: 'Every bed is taken', to: '/admin/rooms' },
     { label: 'Repairs', value: summary?.pendingMaintenance || 0, note: 'Waiting to be fixed', to: '/admin/maintenance' },
   ].filter((metric) => !isSuperAdmin || metric.to !== '/admin/maintenance')
 
@@ -215,18 +215,18 @@ const Dashboard = () => {
           title="Rooms"
           subtitle={
             isSuperAdmin
-              ? 'Available rooms and occupied rooms across the hostel'
-              : 'Available rooms, occupied rooms, and pending maintenance'
+              ? 'Rooms with a free bed and full rooms across the hostel'
+              : 'Rooms with a free bed, full rooms, and pending maintenance'
           }
         >
           <StatsChart data={chartData} includeMaintenance={!isSuperAdmin} />
           <div className={`mt-4 grid gap-3 text-center ${isSuperAdmin ? 'grid-cols-2' : 'grid-cols-3'}`}>
             <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-3">
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Available</p>
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">With a free bed</p>
               <p className="mt-1 font-serif text-2xl text-emerald-900 dark:text-emerald-100">{summary?.availableRooms || 0}</p>
             </div>
             <div className="rounded-lg bg-stone-100 dark:bg-stone-800 p-3">
-              <p className="text-xs font-medium text-primary dark:text-stone-300">Occupied</p>
+              <p className="text-xs font-medium text-primary dark:text-stone-300">Full</p>
               <p className="mt-1 font-serif text-2xl text-primary-dark dark:text-stone-100">{summary?.occupiedRooms || 0}</p>
             </div>
             {!isSuperAdmin && (

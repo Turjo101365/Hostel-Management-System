@@ -4,8 +4,8 @@ const COLORS = ['#10B981', '#4A6FA5', '#F59E0B']
 
 const StatsChart = ({ data, includeMaintenance = true }) => {
   const chartData = [
-    { name: 'Available', value: data.available },
-    { name: 'Occupied', value: data.occupied },
+    { name: 'With a free bed', value: data.available },
+    { name: 'Full', value: data.occupied },
     ...(includeMaintenance ? [{ name: 'Maintenance', value: data.maintenance || 0 }] : []),
   ]
 
