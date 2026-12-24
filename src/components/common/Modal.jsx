@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 const Modal = ({ isOpen, onClose, title, subtitle, badge, children, size = 'md' }) => {
   useEffect(() => {
@@ -40,7 +41,8 @@ const Modal = ({ isOpen, onClose, title, subtitle, badge, children, size = 'md' 
     xl: 'max-w-4xl'
   }
 
-  return (
+  // Drawn in <body>: inside an animated page, "fixed" would be measured from the page and cut off.
+  return createPortal(
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-3 md:p-6">
         <div
@@ -78,7 +80,8 @@ const Modal = ({ isOpen, onClose, title, subtitle, badge, children, size = 'md' 
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 
