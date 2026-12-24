@@ -28,10 +28,20 @@ const getNextId = async (tableName, columnName) => {
   return Number(row?.next_id || 1);
 };
 
+// Databases made from an older HostelDB.sql number the payments themselves and
+// refuse an insert that brings its own Payment_id unless it is allowed first.
+const withExplicitPaymentId = (insertStatement) => `
+  DECLARE @paymentIdIsIdentity INT = COLUMNPROPERTY(OBJECT_ID('dbo.Payment'), 'Payment_id', 'IsIdentity');
+  IF @paymentIdIsIdentity = 1 SET IDENTITY_INSERT dbo.Payment ON;
+  ${insertStatement};
+  IF @paymentIdIsIdentity = 1 SET IDENTITY_INSERT dbo.Payment OFF;
+`;
+
 module.exports = {
   requestWithInputs,
   executeQuery,
   queryRows,
   queryOne,
   getNextId,
+  withExplicitPaymentId,
 };

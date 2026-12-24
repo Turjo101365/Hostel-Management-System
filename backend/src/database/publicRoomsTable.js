@@ -191,7 +191,11 @@ const ensurePublicRoomShowcaseTable = async () => {
     BEGIN
       ALTER TABLE dbo.Payment ADD Booking_Transaction_id INT NULL;
     END;
+  `);
 
+  // SQL Server checks the column names of a whole batch before it runs it, so
+  // everything that reads the columns added above has to be sent on its own.
+  await pool.request().query(`
     IF COL_LENGTH('dbo.Payment', 'Booking_Transaction_id') IS NOT NULL
     BEGIN
       EXEC sp_executesql N'
@@ -257,6 +261,17 @@ const ensurePublicRoomShowcaseTable = async () => {
     DECLARE @hasVerifiedBy BIT = CASE WHEN COL_LENGTH('dbo.Payment', 'VerifiedBy') IS NOT NULL THEN 1 ELSE 0 END;
     DECLARE @hasVerifiedByAdminId BIT = CASE WHEN COL_LENGTH('dbo.Payment', 'Verified_By_Admin_Id') IS NOT NULL THEN 1 ELSE 0 END;
 
+    IF EXISTS (
+      SELECT 1
+      FROM sys.check_constraints
+      WHERE name = 'CK_Payment_Status'
+        AND parent_object_id = OBJECT_ID('dbo.Payment')
+        AND definition NOT LIKE '%Approved%'
+    )
+    BEGIN
+      ALTER TABLE dbo.Payment DROP CONSTRAINT CK_Payment_Status;
+    END;
+
     IF @hasPaymentStatus = 1
     BEGIN
       DECLARE @paymentStatusSql NVARCHAR(MAX) = N'UPDATE p SET PaymentStatus = CASE ';
@@ -288,7 +303,8 @@ const ensurePublicRoomShowcaseTable = async () => {
       SET @paymentStatusSql += N'ELSE ''Pending'' END FROM dbo.Payment p;';
 
       EXEC sp_executesql @paymentStatusSql;
-      EXEC sp_executesql N'ALTER TABLE dbo.Payment ALTER COLUMN PaymentStatus NVARCHAR(20) NOT NULL;';
+      IF COLUMNPROPERTY(OBJECT_ID('dbo.Payment'), 'PaymentStatus', 'AllowsNull') = 1
+        EXEC sp_executesql N'ALTER TABLE dbo.Payment ALTER COLUMN PaymentStatus NVARCHAR(20) NOT NULL;';
     END;
 
     IF @hasVerificationStatus = 1
@@ -322,7 +338,8 @@ const ensurePublicRoomShowcaseTable = async () => {
       SET @verificationStatusSql += N'ELSE ''Pending'' END FROM dbo.Payment p;';
 
       EXEC sp_executesql @verificationStatusSql;
-      EXEC sp_executesql N'ALTER TABLE dbo.Payment ALTER COLUMN Verification_Status NVARCHAR(20) NOT NULL;';
+      IF COLUMNPROPERTY(OBJECT_ID('dbo.Payment'), 'Verification_Status', 'AllowsNull') = 1
+        EXEC sp_executesql N'ALTER TABLE dbo.Payment ALTER COLUMN Verification_Status NVARCHAR(20) NOT NULL;';
     END;
 
     IF @hasPaymentStatus = 1
@@ -341,7 +358,7 @@ const ensurePublicRoomShowcaseTable = async () => {
         SELECT 1
         FROM sys.default_constraints
         WHERE parent_object_id = OBJECT_ID('dbo.Payment')
-          AND name = 'DF_Payment_PaymentStatus'
+          AND parent_column_id = COLUMNPROPERTY(OBJECT_ID('dbo.Payment'), 'PaymentStatus', 'ColumnId')
       )
       BEGIN
         EXEC sp_executesql N'ALTER TABLE dbo.Payment ADD CONSTRAINT DF_Payment_PaymentStatus DEFAULT ''Pending'' FOR PaymentStatus;';
@@ -374,7 +391,7 @@ const ensurePublicRoomShowcaseTable = async () => {
         SELECT 1
         FROM sys.default_constraints
         WHERE parent_object_id = OBJECT_ID('dbo.Payment')
-          AND name = 'DF_Payment_Verification_Status'
+          AND parent_column_id = COLUMNPROPERTY(OBJECT_ID('dbo.Payment'), 'Verification_Status', 'ColumnId')
       )
       BEGIN
         EXEC sp_executesql N'ALTER TABLE dbo.Payment ADD CONSTRAINT DF_Payment_Verification_Status DEFAULT ''Pending'' FOR Verification_Status;';
