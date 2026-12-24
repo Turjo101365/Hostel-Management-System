@@ -3,21 +3,19 @@ const sql = require("mssql");
 const cors = require("cors");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
-const { normalizeString, normalizeNullableString, parsePositiveInt, isAllowedValue } = require("./src/utils/values");
+const { normalizeString, normalizeNullableString, parsePositiveInt } = require("./src/utils/values");
 const { asyncHandler } = require("./src/utils/asyncHandler");
 const { CLIENT_ORIGINS, LOCAL_ORIGIN_REGEX } = require("./src/config/cors");
-const { DAY_ORDER, DAY_ORDER_CASE } = require("./src/data/statuses");
 const { PUBLIC_ROOM_CATEGORIES, PUBLIC_ROOM_CATEGORY_LABELS } = require("./src/data/publicRooms");
 const { missingDatabaseConfigMessage, hasDatabaseConfig, getPool } = require("./src/database/pool");
 const { executeQuery, queryRows, queryOne, getNextId } = require("./src/database/query");
-const { STUDENT_TABLE, publicRoomShowcaseSelectQuery, messSelectQuery } = require("./src/database/selects");
-const { getPublicRoomById, getPaymentById, getBookingById, getMessDayById } = require("./src/database/lookups");
+const { STUDENT_TABLE, publicRoomShowcaseSelectQuery } = require("./src/database/selects");
+const { getPublicRoomById, getPaymentById, getBookingById } = require("./src/database/lookups");
 const { ensureUserColumns, ensureAdminInvitationsTable, ensureFixedSuperAdminAccount } = require("./src/database/usersTable");
 const { ensureStudentsTable } = require("./src/database/studentsTable");
 const { ensurePublicRoomShowcaseTable } = require("./src/database/publicRoomsTable");
 const { ensureDefaultRoomInventory } = require("./src/services/roomInventory");
 const { refreshPublicRoomAvailability, startPublicRoomAvailabilityRefreshLoop } = require("./src/services/publicRoomRefresh");
-const { replaceMessMealsForDay } = require("./src/services/messMenu");
 const { getDisplayName, getAdminRole } = require("./src/utils/people");
 const { authenticateToken, authorizeRoles } = require("./src/middleware/auth");
 const {
@@ -44,6 +42,7 @@ const registerBlockRoutes = require("./src/api/blocks");
 const registerStudentRoutes = require("./src/api/students");
 const registerPaymentRoutes = require("./src/api/payments");
 const registerBookingRoutes = require("./src/api/bookings");
+const registerMessRoutes = require("./src/api/mess");
 
 const app = express();
 
@@ -198,124 +197,7 @@ registerBlockRoutes(protectedRouter);
 
 registerPaymentRoutes(protectedRouter);
 
-protectedRouter.get(
-  "/mess",
-  asyncHandler(async (req, res) => {
-    const rows = await queryRows(`${messSelectQuery} ORDER BY ${DAY_ORDER_CASE}`);
-
-    res.json(rows);
-  })
-);
-
-protectedRouter.post(
-  "/mess",
-  asyncHandler(async (req, res) => {
-    const day = normalizeString(req.body.day);
-    const breakfast = normalizeNullableString(req.body.breakfast);
-    const lunch = normalizeNullableString(req.body.lunch);
-    const dinner = normalizeNullableString(req.body.dinner);
-
-    if (!isAllowedValue(day, DAY_ORDER)) {
-      res.status(400).json({ message: "Please choose a valid day of the week." });
-      return;
-    }
-
-    if (!breakfast && !lunch && !dinner) {
-      res.status(400).json({ message: "Add at least one meal item before saving the menu." });
-      return;
-    }
-
-    const existingDay = await getMessDayById(day);
-
-    if (existingDay) {
-      res.status(400).json({ message: "That day already exists in the mess menu. Edit it instead." });
-      return;
-    }
-
-    await replaceMessMealsForDay(day, { breakfast, lunch, dinner });
-
-    const messDay = await getMessDayById(day);
-    res.status(201).json(messDay);
-  })
-);
-
-protectedRouter.put(
-  "/mess/:dayId",
-  asyncHandler(async (req, res) => {
-    const currentDay = normalizeString(req.params.dayId);
-    const nextDay = normalizeString(req.body.day || req.params.dayId);
-    const breakfast = normalizeNullableString(req.body.breakfast);
-    const lunch = normalizeNullableString(req.body.lunch);
-    const dinner = normalizeNullableString(req.body.dinner);
-
-    if (!isAllowedValue(currentDay, DAY_ORDER)) {
-      res.status(400).json({ message: "A valid current day is required." });
-      return;
-    }
-
-    if (!isAllowedValue(nextDay, DAY_ORDER)) {
-      res.status(400).json({ message: "Please choose a valid day of the week." });
-      return;
-    }
-
-    if (!breakfast && !lunch && !dinner) {
-      res.status(400).json({ message: "Add at least one meal item before saving the menu." });
-      return;
-    }
-
-    const existingDay = await getMessDayById(currentDay);
-
-    if (!existingDay) {
-      res.status(404).json({ message: "Mess menu entry not found." });
-      return;
-    }
-
-    if (nextDay !== currentDay) {
-      const conflictingDay = await getMessDayById(nextDay);
-
-      if (conflictingDay) {
-        res.status(400).json({ message: "That day already exists in the mess menu." });
-        return;
-      }
-
-      await executeQuery(
-        "DELETE FROM Mess_Menu WHERE [Day] = @day",
-        (request) => request.input("day", sql.NVarChar(20), currentDay)
-      );
-    }
-
-    await replaceMessMealsForDay(nextDay, { breakfast, lunch, dinner });
-
-    const messDay = await getMessDayById(nextDay);
-    res.json(messDay);
-  })
-);
-
-protectedRouter.delete(
-  "/mess/:dayId",
-  asyncHandler(async (req, res) => {
-    const day = normalizeString(req.params.dayId);
-
-    if (!isAllowedValue(day, DAY_ORDER)) {
-      res.status(400).json({ message: "A valid day is required." });
-      return;
-    }
-
-    const existingDay = await getMessDayById(day);
-
-    if (!existingDay) {
-      res.status(404).json({ message: "Mess menu entry not found." });
-      return;
-    }
-
-    await executeQuery(
-      "DELETE FROM Mess_Menu WHERE [Day] = @day",
-      (request) => request.input("day", sql.NVarChar(20), day)
-    );
-
-    res.json({ message: "Mess menu entry deleted successfully." });
-  })
-);
+registerMessRoutes(protectedRouter);
 
 app.get("/", (req, res) => {
   res.json({
