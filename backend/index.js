@@ -22,7 +22,7 @@ const {
   parseDateValue,
   isAllowedValue,
 } = require("./src/utils/values");
-const { randomInt, randomFromList, shuffleItems } = require("./src/utils/random");
+const { randomInt, shuffleItems } = require("./src/utils/random");
 const { asyncHandler } = require("./src/utils/asyncHandler");
 const { CLIENT_ORIGINS, LOCAL_ORIGIN_REGEX } = require("./src/config/cors");
 const {
@@ -33,6 +33,7 @@ const {
   PAYMENT_VERIFICATION_STATUSES,
   normalizeApprovalStatus,
 } = require("./src/data/statuses");
+const { buildRandomRoommateName } = require("./src/data/roommateNames");
 
 const app = express();
 
@@ -914,12 +915,6 @@ const ensureFixedSuperAdminAccount = async () => {
   );
 };
 
-const buildRandomRoommateName = (index = 0) => {
-  const first = randomFromList(ROOMMATE_NAME_PREFIXES);
-  const last = randomFromList(ROOMMATE_NAME_SUFFIXES);
-  return `${first} ${last} ${index + 1}`;
-};
-
 const getNextId = async (tableName, columnName) => {
   const row = await queryOne(
     `SELECT ISNULL(MAX(${columnName}), 0) + 1 AS next_id FROM ${tableName}`
@@ -935,35 +930,6 @@ const PUBLIC_ROOM_CATEGORY_LABELS = {
   triple: "Triple Room",
   shared: "Shared Room",
 };
-const ROOMMATE_NAME_PREFIXES = [
-  "Ari",
-  "Nira",
-  "Sami",
-  "Ray",
-  "Lena",
-  "Tariq",
-  "Mila",
-  "Zain",
-  "Ira",
-  "Nabil",
-  "Rafi",
-  "Noor",
-];
-const ROOMMATE_NAME_SUFFIXES = [
-  "Rahman",
-  "Khan",
-  "Ahmed",
-  "Chowdhury",
-  "Islam",
-  "Roy",
-  "Hasan",
-  "Karim",
-  "Iqbal",
-  "Akter",
-  "Jamil",
-  "Sarker",
-];
-
 const PUBLIC_ROOM_IMAGE_PATCHES = [
   {
     title: "Window View Single",
