@@ -40,8 +40,10 @@ const parseDateValue = (value) => {
     return null;
   }
 
-  const parsed = new Date(`${normalized}T00:00:00`);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  // The database driver stores the UTC day, so the day has to be read as UTC too.
+  const parsed = new Date(`${normalized}T00:00:00Z`);
+  const isRealDay = !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(normalized);
+  return isRealDay ? parsed : null;
 };
 
 const isAllowedValue = (value, allowedValues) => allowedValues.includes(value);
