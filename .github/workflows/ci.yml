@@ -1,4 +1,4 @@
-# Tests the API helpers and builds the frontend on every push and pull request.
+# Tests the API on a real SQL Server and builds the frontend on every push and pull request.
 name: CI
 
 on:
@@ -17,6 +17,23 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      # The free Developer edition, only for these tests.
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: Ci-only-${{ github.run_id }}
+        ports:
+          - 1433:1433
+    env:
+      HOSTEL_DB_TESTS: "1"
+      DB_SERVER: 127.0.0.1
+      DB_PORT: "1433"
+      DB_USER: sa
+      DB_PASS: Ci-only-${{ github.run_id }}
     defaults:
       run:
         working-directory: backend
@@ -30,6 +47,18 @@ jobs:
       - run: npm ci
       - name: Check that the server file parses
         run: node --check index.js
+      - name: Wait for SQL Server
+        run: |
+          for attempt in $(seq 1 60); do
+            node -e '
+              require("mssql").connect({
+                user: process.env.DB_USER, password: process.env.DB_PASS, server: process.env.DB_SERVER,
+                options: { encrypt: false, trustServerCertificate: true },
+              }).then((pool) => pool.close()).catch(() => process.exit(1))
+            ' && exit 0
+            sleep 2
+          done
+          echo "SQL Server did not start" && exit 1
       - run: npm test
 
   frontend:
