@@ -69,6 +69,8 @@ Two rules hold everywhere: **staff routes need an admin token** (every `/api` ma
 | `GET /api/public/rooms`, `/api/public/rooms/{id}`, `POST /api/public/rooms/{id}/book` | Public room list, details and booking request |
 | `GET /api/student/dashboard`, `POST /api/student/bookings/checkout` | Student dashboard and room payment |
 | `GET` / `POST /api/student/room-changes`, `DELETE /api/student/room-changes/{id}` | Ask for another room, follow or cancel the request |
+| `GET` / `POST /api/student/repairs` | Report a repair for the own room and follow it |
+| `GET` / `POST /api/student/leaves`, `DELETE /api/student/leaves/{id}` | Ask for leave, or withdraw it before it is answered |
 | `GET /api/room-changes`, `PUT /api/room-changes/{id}` | Admin-only: approve (with a chosen or the emptiest fitting room) or reject a room change |
 | `/api/students`, `/api/rooms`, `/api/blocks`, `/api/payments`, `/api/mess` | Admin-only management (list, create, update, delete) |
 | `/api/fees` | Admin-only fee structure (list, create, update, delete) |
