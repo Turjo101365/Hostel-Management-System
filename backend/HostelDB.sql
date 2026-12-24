@@ -15,6 +15,7 @@ GO
 -- ------------------ RESET EXISTING TABLES ------------------
 -- Drop child tables first, then parent tables.
 IF OBJECT_ID('dbo.Fee_Structure', 'U') IS NOT NULL DROP TABLE dbo.Fee_Structure;
+IF OBJECT_ID('dbo.Maintenance', 'U') IS NOT NULL DROP TABLE dbo.Maintenance;
 IF OBJECT_ID('dbo.Room_Change_Request', 'U') IS NOT NULL DROP TABLE dbo.Room_Change_Request;
 IF OBJECT_ID('dbo.Student_Roommate_Profile', 'U') IS NOT NULL DROP TABLE dbo.Student_Roommate_Profile;
 IF OBJECT_ID('dbo.Student_Room_Booking', 'U') IS NOT NULL DROP TABLE dbo.Student_Room_Booking;
@@ -213,6 +214,19 @@ CREATE TABLE dbo.Fee_Structure (
     Amount INT NOT NULL,
     CONSTRAINT PK_Fee_Structure PRIMARY KEY (Fee_id),
     CONSTRAINT CK_Fee_Structure_Amount CHECK (Amount > 0)
+);
+GO
+
+-- ------------------ MAINTENANCE ------------------
+CREATE TABLE dbo.Maintenance (
+    Request_id INT NOT NULL,
+    Room_id INT NOT NULL,
+    Issue_type NVARCHAR(100) NOT NULL,
+    Date_Reported DATE NOT NULL,
+    Status NVARCHAR(20) NOT NULL,
+    CONSTRAINT PK_Maintenance PRIMARY KEY (Request_id),
+    CONSTRAINT CK_Maintenance_Status CHECK (Status IN ('Pending', 'In Progress', 'Completed')),
+    CONSTRAINT FK_Maintenance_Room FOREIGN KEY (Room_id) REFERENCES dbo.Room(Room_id)
 );
 GO
 
