@@ -36,7 +36,7 @@ const run = (file, env) =>
     child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(output))));
   });
 
-const startHostel = async ({ prepare } = {}) => {
+const startHostel = async ({ prepare, timeZone = "UTC" } = {}) => {
   const database = `HostelTest_${randomBytes(6).toString("hex")}`;
   const master = await connect("master");
   await master.request().query(`CREATE DATABASE ${database}`);
@@ -59,7 +59,7 @@ const startHostel = async ({ prepare } = {}) => {
 
   try {
     const port = await freePort();
-    const env = { ...process.env, DB_NAME: database, PORT: String(port), JWT_SECRET, NODE_ENV: "test" };
+    const env = { ...process.env, DB_NAME: database, PORT: String(port), JWT_SECRET, NODE_ENV: "test", TZ: timeZone };
     await run("init-db.js", env);
     pool = await connect(database);
     const query = async (text) => (await pool.request().query(text)).recordset;

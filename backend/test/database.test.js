@@ -30,7 +30,8 @@ const bookAndPay = async (hostel) => {
 describe("a database made from HostelDB.sql", options, () => {
   let hostel;
   before(async () => {
-    hostel = await startHostel();
+    // East of UTC, where a local midnight is still the day before in UTC.
+    hostel = await startHostel({ timeZone: "Asia/Dhaka" });
   });
   after(() => hostel?.stop());
 
@@ -45,6 +46,7 @@ describe("a database made from HostelDB.sql", options, () => {
     );
     assert.equal(saved.status, 201, saved.body.message);
     assert.equal(saved.body.status, "Approved");
+    assert.equal(saved.body.payment_date.slice(0, 10), "2026-01-05");
   });
 });
 
