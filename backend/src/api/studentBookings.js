@@ -6,7 +6,7 @@ const { ensurePublicRoomShowcaseTable } = require("../database/publicRoomsTable"
 const { ensureDefaultRoomInventory } = require("../services/roomInventory");
 const { refreshPublicRoomAvailability } = require("../services/publicRoomRefresh");
 const { parsePositiveInt, normalizeString, normalizeNullableString } = require("../utils/values");
-const { queryOne, getNextId } = require("../database/query");
+const { queryOne, getNextId, withExplicitPaymentId } = require("../database/query");
 const { STUDENT_TABLE } = require("../database/selects");
 const sql = require("mssql");
 const { getPublicRoomById, getPaymentById, getBookingById } = require("../database/lookups");
@@ -139,7 +139,7 @@ const registerStudentBookingRoutes = (router) => {
           .input("amount", sql.Int, amount)
           .input("paymentDate", sql.Date, paymentDate)
           .input("month", sql.NVarChar(20), paymentMonth)
-          .query(`
+          .query(withExplicitPaymentId(`
             INSERT INTO Payment (
               Payment_id,
               Student_id,
@@ -158,7 +158,7 @@ const registerStudentBookingRoutes = (router) => {
               'Pending',
               'Pending'
             )
-          `);
+          `));
 
         const insertBookingResult = await transaction
           .request()

@@ -1,7 +1,7 @@
 const { asyncHandler } = require("../utils/asyncHandler");
 const { normalizeString, parsePositiveInt, parseDateValue, normalizeNullableString } = require("../utils/values");
 const { PAYMENT_VERIFICATION_STATUSES, normalizeApprovalStatus } = require("../data/statuses");
-const { queryRows, queryOne, getNextId, executeQuery } = require("../database/query");
+const { queryRows, queryOne, getNextId, executeQuery, withExplicitPaymentId } = require("../database/query");
 const { paymentSelectQuery, STUDENT_TABLE } = require("../database/selects");
 const sql = require("mssql");
 const { getPaymentById, getBookingByPaymentId, getRoomById, getBookingById } = require("../database/lookups");
@@ -104,7 +104,7 @@ const registerPaymentRoutes = (router) => {
       const paymentId = await getNextId("Payment", "Payment_id");
 
       await executeQuery(
-        `
+        withExplicitPaymentId(`
           INSERT INTO Payment (
             Payment_id,
             Student_id,
@@ -133,7 +133,7 @@ const registerPaymentRoutes = (router) => {
             @reviewedAt,
             @verificationNote
           )
-        `,
+        `),
         (request) =>
           request
             .input("paymentId", sql.Int, paymentId)

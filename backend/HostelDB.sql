@@ -141,19 +141,19 @@ GO
 
 -- ------------------ PAYMENT ------------------
 CREATE TABLE dbo.Payment (
-    Payment_id INT IDENTITY(1,1) NOT NULL,
+    Payment_id INT NOT NULL,
     Booking_Transaction_id INT NULL,
     Student_id INT NOT NULL,
     Amount INT NOT NULL,
     Payment_Date DATE NOT NULL,
     [Month] NVARCHAR(20) NOT NULL,
-    PaymentStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Payment_Status DEFAULT 'Pending',
+    PaymentStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Payment_PaymentStatus DEFAULT 'Pending',
     VerifiedBy INT NULL,
     VerifiedAt DATETIME NULL,
     CreatedAt DATETIME NOT NULL CONSTRAINT DF_Payment_CreatedAt DEFAULT GETDATE(),
     CONSTRAINT PK_Payment PRIMARY KEY (Payment_id),
     CONSTRAINT CK_Payment_Amount CHECK (Amount > 0),
-    CONSTRAINT CK_Payment_Status CHECK (PaymentStatus IN ('Pending', 'Verified', 'Rejected')),
+    CONSTRAINT CK_Payment_PaymentStatus CHECK (PaymentStatus IN ('Pending', 'Approved', 'Rejected')),
     CONSTRAINT FK_Payment_Student FOREIGN KEY (Student_id) REFERENCES dbo.Students(Student_id),
     CONSTRAINT FK_Payment_VerifiedBy FOREIGN KEY (VerifiedBy) REFERENCES dbo.Users(id)
 );

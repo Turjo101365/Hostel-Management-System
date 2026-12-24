@@ -166,7 +166,7 @@ Settings come from `backend/.env`; see `backend/.env.example`.
 
 - The API needs a reachable SQL Server; the live demo's database was unreachable when the screenshots were taken, so the room list shows its error message.
 - Online payment is recorded in the system; no real payment gateway is connected.
-- There is no automated test suite yet.
+- `npm test` in `backend/` checks the helpers. The database tests start the API on temporary SQL Server databases: set `HOSTEL_DB_TESTS=1` and the `DB_*` settings of a server you can create databases on. CI skips them.
 
 ## Security and privacy
 
