@@ -73,4 +73,20 @@ describe("staff lists", options, () => {
     assert.equal(removed.status, 200, removed.body.message);
     assert.deepEqual((await hostel.get("/api/maintenance", hostel.adminToken)).body, []);
   });
+
+  it("keeps the leave requests of students", async () => {
+    const student = await hostel.addStudent();
+    const other = await hostel.addStudent();
+    const first = { student_id: student.id, from_date: "2026-04-10", to_date: "2026-04-12", reason: "Eid at home", status: "Pending" };
+    await walkThrough("/api/leaves", {
+      first,
+      second: { ...first, student_id: other.id, to_date: "2026-04-10", status: "Approved" },
+      wrong: [{ student_id: 99999 }, { to_date: "2026-04-09" }, { from_date: "" }, { reason: " " }, { reason: "x".repeat(256) }, { status: "Maybe" }],
+    });
+
+    await hostel.post("/api/leaves", first, hostel.adminToken);
+    const removed = await hostel.remove(`/api/students/${student.id}`, hostel.adminToken);
+    assert.equal(removed.status, 200, removed.body.message);
+    assert.deepEqual((await hostel.get("/api/leaves", hostel.adminToken)).body, []);
+  });
 });

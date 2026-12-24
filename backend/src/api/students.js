@@ -6,6 +6,7 @@ const { validateEmail, validatePhoneNumber } = require("../utils/people");
 const { getRoomAvailability, syncRoomOccupancy } = require("../services/roomAvailability");
 const sql = require("mssql");
 const { reseedRoommatesForStudent } = require("../services/roommates");
+const { ensureLeavesTable } = require("../database/leavesTable");
 const { getStudentById } = require("../database/lookups");
 
 const registerStudentRoutes = (router) => {
@@ -221,8 +222,10 @@ const registerStudentRoutes = (router) => {
         return;
       }
 
+      await ensureLeavesTable();
       await executeQuery(
         `
+          DELETE FROM Leave_Request WHERE student_id = @studentId;
           DELETE FROM Student_Roommate_Profile WHERE Student_id = @studentId;
           DELETE FROM Student_Room_Booking WHERE Student_id = @studentId;
           DELETE FROM Payment WHERE Student_id = @studentId;

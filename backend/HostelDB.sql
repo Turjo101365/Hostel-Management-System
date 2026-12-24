@@ -16,6 +16,7 @@ GO
 -- Drop child tables first, then parent tables.
 IF OBJECT_ID('dbo.Fee_Structure', 'U') IS NOT NULL DROP TABLE dbo.Fee_Structure;
 IF OBJECT_ID('dbo.Maintenance', 'U') IS NOT NULL DROP TABLE dbo.Maintenance;
+IF OBJECT_ID('dbo.Leave_Request', 'U') IS NOT NULL DROP TABLE dbo.Leave_Request;
 IF OBJECT_ID('dbo.Room_Change_Request', 'U') IS NOT NULL DROP TABLE dbo.Room_Change_Request;
 IF OBJECT_ID('dbo.Student_Roommate_Profile', 'U') IS NOT NULL DROP TABLE dbo.Student_Roommate_Profile;
 IF OBJECT_ID('dbo.Student_Room_Booking', 'U') IS NOT NULL DROP TABLE dbo.Student_Room_Booking;
@@ -227,6 +228,21 @@ CREATE TABLE dbo.Maintenance (
     CONSTRAINT PK_Maintenance PRIMARY KEY (Request_id),
     CONSTRAINT CK_Maintenance_Status CHECK (Status IN ('Pending', 'In Progress', 'Completed')),
     CONSTRAINT FK_Maintenance_Room FOREIGN KEY (Room_id) REFERENCES dbo.Room(Room_id)
+);
+GO
+
+-- ------------------ LEAVE REQUESTS ------------------
+CREATE TABLE dbo.Leave_Request (
+    leave_id INT NOT NULL,
+    student_id INT NOT NULL,
+    from_date DATE NOT NULL,
+    to_date DATE NOT NULL,
+    reason NVARCHAR(255) NOT NULL,
+    Status NVARCHAR(20) NOT NULL,
+    CONSTRAINT PK_Leave_Request PRIMARY KEY (leave_id),
+    CONSTRAINT CK_Leave_Request_Date_Range CHECK (to_date >= from_date),
+    CONSTRAINT CK_Leave_Request_Status CHECK (Status IN ('Pending', 'Approved', 'Rejected')),
+    CONSTRAINT FK_Leave_Request_Student FOREIGN KEY (student_id) REFERENCES dbo.Students(Student_id)
 );
 GO
 
