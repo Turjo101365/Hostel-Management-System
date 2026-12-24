@@ -76,13 +76,17 @@ Two rules hold everywhere: **staff routes need an admin token** (every `/api` ma
 
 ## Screenshots
 
-Every page, one picture each. Captured from the live site. Its database was unreachable at capture time, so the room list shows its error message.
+The public pages come from the live site. The room, student and staff pages were captured locally on SQL Server 2022 with made-up students.
 
 <table>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/home.webp" alt="Home"><br><sub><b>Home</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/rooms.webp" alt="Rooms"><br><sub><b>Rooms</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/about.webp" alt="About"><br><sub><b>About</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/contact.webp" alt="Contact"><br><sub><b>Contact</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/student-login.webp" alt="Student login"><br><sub><b>Student login</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/student-register.webp" alt="Student registration"><br><sub><b>Student registration</b></sub></td></tr>
-<tr><td width="50%" valign="top"><img src="docs/screens/pages/admin-login.webp" alt="Staff login"><br><sub><b>Staff login</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/admin-login.webp" alt="Staff login"><br><sub><b>Staff login</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/room-details.webp" alt="Room details"><br><sub><b>Room details</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/student-dashboard.webp" alt="Student dashboard"><br><sub><b>Student dashboard</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/student-room-change.webp" alt="Room change (student)"><br><sub><b>Room change (student)</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/admin-dashboard.webp" alt="Staff dashboard"><br><sub><b>Staff dashboard</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/admin-students.webp" alt="Students"><br><sub><b>Students</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/admin-rooms.webp" alt="Rooms and beds"><br><sub><b>Rooms and beds</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/admin-bookings.webp" alt="Booking requests"><br><sub><b>Booking requests</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/admin-room-changes.webp" alt="Room changes (staff)"><br><sub><b>Room changes (staff)</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/admin-payments.webp" alt="Payments"><br><sub><b>Payments</b></sub></td></tr>
 </table>
 
 ## Architecture
@@ -167,7 +171,7 @@ Settings come from `backend/.env`; see `backend/.env.example`.
 
 ## Limitations
 
-- The API needs a reachable SQL Server; the live demo's database was unreachable when the screenshots were taken, so the room list shows its error message.
+- The API needs a reachable SQL Server. While the live demo's database is unreachable, its room list shows an error message.
 - Online payment is recorded in the system; no real payment gateway is connected.
 - `npm test` in `backend/` checks the helpers. The database tests start the API on temporary SQL Server databases: set `HOSTEL_DB_TESTS=1` and the `DB_*` settings of a server you can create databases on. CI skips them.
 
