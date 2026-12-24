@@ -28,6 +28,7 @@ import StudentForgotPassword from './pages/StudentForgotPassword'
 import StudentResetPassword from './pages/StudentResetPassword'
 import StudentDashboard from './pages/StudentDashboard'
 import StudentRoomPayment from './pages/StudentRoomPayment'
+import StudentLeaves from './pages/StudentLeaves'
 import StudentRepairs from './pages/StudentRepairs'
 import StudentRoomChange from './pages/StudentRoomChange'
 import ProtectedRoute from './auth/ProtectedRoute'
@@ -128,6 +129,7 @@ const AppContent = () => {
           <Route path="payment" element={<StudentRoomPayment />} />
           <Route path="room-change" element={<StudentRoomChange />} />
           <Route path="repairs" element={<StudentRepairs />} />
+          <Route path="leaves" element={<StudentLeaves />} />
           <Route path="profile" element={<ProfileSettings />} />
         </Route>
       </Route>

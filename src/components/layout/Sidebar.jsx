@@ -49,6 +49,7 @@ const studentNavItems = [
   { path: '/student/payment', label: 'Room Payment', icon: CreditCard },
   { path: '/student/room-change', label: 'Room Change', icon: ArrowLeftRight },
   { path: '/student/repairs', label: 'Repairs', icon: Wrench },
+  { path: '/student/leaves', label: 'Leave', icon: CalendarDays },
   { path: '/student/profile', label: 'Profile', icon: UserCog },
 ]
 

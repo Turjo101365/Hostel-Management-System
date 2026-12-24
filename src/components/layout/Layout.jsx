@@ -22,6 +22,7 @@ const pageTitles = {
   '/student/payment': 'Room Payment',
   '/student/room-change': 'Room Change',
   '/student/repairs': 'Repairs',
+  '/student/leaves': 'Leave',
   '/student/profile': 'Profile',
 }
 

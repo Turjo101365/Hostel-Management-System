@@ -55,6 +55,7 @@ const Footer = ({ variant = 'public' }) => {
           { label: 'Room Payment', to: '/student/payment' },
           { label: 'Room Change', to: '/student/room-change' },
           { label: 'Repairs', to: '/student/repairs' },
+          { label: 'Leave', to: '/student/leaves' },
           { label: 'Profile', to: '/student/profile' },
           { label: 'Rooms', to: '/rooms' },
           { label: 'Contact', to: '/contact' },
