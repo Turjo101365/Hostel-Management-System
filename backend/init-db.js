@@ -32,6 +32,9 @@ const dbConfig = {
 const isSkippedBatch = (batch) =>
   /CREATE\s+DATABASE/i.test(batch) || /^\s*USE\s+/im.test(batch) || /DROP\s+TABLE/i.test(batch);
 
+const isOnlyComments = (batch) =>
+  batch.split("\n").every((line) => !line.trim() || line.trim().startsWith("--"));
+
 const run = async () => {
   // Azure SQL serverless can take a while to wake up, so retry the first connection.
   let pool;
@@ -57,7 +60,7 @@ const run = async () => {
   const batches = script
     .split(/^\s*GO\s*$/gim)
     .map((batch) => batch.trim())
-    .filter((batch) => batch && !/^(--[^\n]*\n?\s*)+$/.test(batch) && !isSkippedBatch(batch));
+    .filter((batch) => batch && !isOnlyComments(batch) && !isSkippedBatch(batch));
 
   console.log(`[init-db] Creating schema (${batches.length} batches)...`);
   for (const batch of batches) {
