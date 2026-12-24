@@ -14,6 +14,7 @@ GO
 
 -- ------------------ RESET EXISTING TABLES ------------------
 -- Drop child tables first, then parent tables.
+IF OBJECT_ID('dbo.Fee_Structure', 'U') IS NOT NULL DROP TABLE dbo.Fee_Structure;
 IF OBJECT_ID('dbo.Room_Change_Request', 'U') IS NOT NULL DROP TABLE dbo.Room_Change_Request;
 IF OBJECT_ID('dbo.Student_Roommate_Profile', 'U') IS NOT NULL DROP TABLE dbo.Student_Roommate_Profile;
 IF OBJECT_ID('dbo.Student_Room_Booking', 'U') IS NOT NULL DROP TABLE dbo.Student_Room_Booking;
@@ -203,6 +204,16 @@ GO
 -- One open request per student.
 CREATE UNIQUE INDEX UQ_Room_Change_Request_Open
 ON dbo.Room_Change_Request (Student_id) WHERE Status = 'Pending';
+GO
+
+-- ------------------ FEE STRUCTURE ------------------
+CREATE TABLE dbo.Fee_Structure (
+    Fee_id INT NOT NULL,
+    Type NVARCHAR(50) NOT NULL,
+    Amount INT NOT NULL,
+    CONSTRAINT PK_Fee_Structure PRIMARY KEY (Fee_id),
+    CONSTRAINT CK_Fee_Structure_Amount CHECK (Amount > 0)
+);
 GO
 
 -- ------------------ MESS MENU ------------------

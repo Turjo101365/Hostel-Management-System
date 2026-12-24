@@ -38,6 +38,7 @@ const registerAdminRoutes = require("./src/api/admins");
 const registerDashboardRoutes = require("./src/api/dashboard");
 const registerPublicRoomRoutes = require("./src/api/publicRooms");
 const registerStudentBookingRoutes = require("./src/api/studentBookings");
+const registerFeeRoutes = require("./src/api/fees");
 const { registerStudentRoomChangeRoutes, registerRoomChangeRoutes } = require("./src/api/roomChanges");
 
 const app = express();
@@ -79,6 +80,8 @@ registerDashboardRoutes(protectedRouter);
 registerBookingRoutes(protectedRouter);
 
 registerRoomChangeRoutes(protectedRouter);
+
+registerFeeRoutes(protectedRouter);
 
 registerAdminRoutes(protectedRouter);
 

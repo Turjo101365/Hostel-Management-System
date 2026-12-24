@@ -28,6 +28,23 @@ const getNextId = async (tableName, columnName) => {
   return Number(row?.next_id || 1);
 };
 
+// Adds a row under the next free number. The lock keeps two inserts that arrive
+// together from getting the same one.
+const insertWithNextId = async (tableName, idColumn, columns, applyInputs) => {
+  const names = Object.keys(columns);
+  const row = await queryOne(
+    `
+      INSERT INTO ${tableName} (${[idColumn, ...names].join(", ")})
+      OUTPUT INSERTED.${idColumn} AS id
+      SELECT ISNULL(MAX(${idColumn}), 0) + 1, ${names.map((name) => columns[name]).join(", ")}
+      FROM ${tableName} WITH (TABLOCKX, HOLDLOCK)
+    `,
+    applyInputs
+  );
+
+  return row.id;
+};
+
 // Databases made from an older HostelDB.sql number the payments themselves and
 // refuse an insert that brings its own Payment_id unless it is allowed first.
 const withExplicitPaymentId = (insertStatement) => `
@@ -43,5 +60,6 @@ module.exports = {
   queryRows,
   queryOne,
   getNextId,
+  insertWithNextId,
   withExplicitPaymentId,
 };
