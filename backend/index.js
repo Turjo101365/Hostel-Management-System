@@ -22,7 +22,7 @@ const {
   parseDateValue,
   isAllowedValue,
 } = require("./src/utils/values");
-const { randomInt, shuffleItems } = require("./src/utils/random");
+const { shuffleItems } = require("./src/utils/random");
 const { asyncHandler } = require("./src/utils/asyncHandler");
 const { CLIENT_ORIGINS, LOCAL_ORIGIN_REGEX } = require("./src/config/cors");
 const {
@@ -33,7 +33,6 @@ const {
   PAYMENT_VERIFICATION_STATUSES,
   normalizeApprovalStatus,
 } = require("./src/data/statuses");
-const { buildRandomRoommateName } = require("./src/data/roommateNames");
 const { PUBLIC_ROOM_CATEGORIES, PUBLIC_ROOM_CATEGORY_LABELS } = require("./src/data/publicRooms");
 const { missingDatabaseConfigMessage, hasDatabaseConfig, getPool } = require("./src/database/pool");
 const { executeQuery, queryRows, queryOne, getNextId } = require("./src/database/query");
@@ -64,6 +63,7 @@ const { FIXED_SUPER_ADMIN_EMAIL } = require("./src/config/superAdmin");
 const { ensureUserColumns, ensureAdminInvitationsTable, ensureFixedSuperAdminAccount } = require("./src/database/usersTable");
 const { ensureStudentsTable } = require("./src/database/studentsTable");
 const { ensurePublicRoomShowcaseTable } = require("./src/database/publicRoomsTable");
+const { reseedRoommatesForStudent } = require("./src/services/roommates");
 
 const app = express();
 
@@ -97,59 +97,6 @@ const PUBLIC_ROOM_AVAILABILITY_REFRESH_MS = Math.max(
   Number(process.env.PUBLIC_ROOM_AVAILABILITY_REFRESH_MS || 180000),
   30000
 );
-
-const reseedRoommatesForStudent = async (studentId, roomId) => {
-  if (!studentId) {
-    return [];
-  }
-
-  await executeQuery(
-    `
-      DELETE FROM Student_Roommate_Profile
-      WHERE Student_id = @studentId
-    `,
-    (request) => request.input("studentId", sql.Int, studentId)
-  );
-
-  if (!roomId) {
-    return [];
-  }
-
-  const room = await queryOne(
-    `
-      SELECT
-        Room_id AS room_id,
-        Capacity AS capacity
-      FROM Room
-      WHERE Room_id = @roomId
-    `,
-    (request) => request.input("roomId", sql.Int, roomId)
-  );
-
-  const capacity = Number(room?.capacity || 0);
-
-  if (capacity <= 1) {
-    return [];
-  }
-
-  const roommateCount = randomInt(1, Math.max(capacity - 1, 1));
-
-  for (let index = 0; index < roommateCount; index += 1) {
-    await executeQuery(
-      `
-        INSERT INTO Student_Roommate_Profile (Student_id, Room_id, Roommate_Name)
-        VALUES (@studentId, @roomId, @roommateName)
-      `,
-      (request) =>
-        request
-          .input("studentId", sql.Int, studentId)
-          .input("roomId", sql.Int, roomId)
-          .input("roommateName", sql.NVarChar(120), buildRandomRoommateName(index))
-    );
-  }
-
-  return getRoommateProfilesByStudentId(studentId);
-};
 
 const getRoomAvailability = (roomId, excludedStudentId = null) => {
   const exclusionClause = excludedStudentId
