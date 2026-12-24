@@ -23,6 +23,7 @@ const {
   isAllowedValue,
 } = require("./src/utils/values");
 const { randomInt, randomFromList, shuffleItems } = require("./src/utils/random");
+const { asyncHandler } = require("./src/utils/asyncHandler");
 
 const app = express();
 
@@ -101,9 +102,6 @@ const PUBLIC_ROOM_AVAILABILITY_REFRESH_MS = Math.max(
   Number(process.env.PUBLIC_ROOM_AVAILABILITY_REFRESH_MS || 180000),
   30000
 );
-
-const asyncHandler = (handler) => (req, res, next) =>
-  Promise.resolve(handler(req, res, next)).catch(next);
 
 const hasDatabaseConfig = () =>
   Boolean(dbConfig.user && dbConfig.password && dbConfig.server && dbConfig.database);
