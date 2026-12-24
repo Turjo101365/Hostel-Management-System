@@ -10,6 +10,7 @@ import Students from './pages/Students'
 import Rooms from './pages/Rooms'
 import Blocks from './pages/Blocks'
 import Bookings from './pages/Bookings'
+import RoomChanges from './pages/RoomChanges'
 import Payments from './pages/Payments'
 import FeeStructure from './pages/FeeStructure'
 import MessMenu from './pages/MessMenu'
@@ -91,6 +92,7 @@ const AppContent = () => {
           <Route path="rooms" element={<Rooms />} />
           <Route path="blocks" element={<Blocks />} />
           <Route path="bookings" element={<Bookings />} />
+          <Route path="room-changes" element={<RoomChanges />} />
           <Route path="payments" element={<Payments />} />
           <Route path="fees" element={<FeeStructure />} />
           <Route path="mess" element={<MessMenu />} />

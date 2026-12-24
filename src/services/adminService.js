@@ -29,6 +29,11 @@ export const bookingRequestsService = {
   updateStatus: (id, payload) => updateResource('/booking-requests', id, payload),
 }
 
+export const roomChangesService = {
+  getAll: () => fetchResource('/room-changes'),
+  answer: (id, payload) => updateResource('/room-changes', id, payload),
+}
+
 export const adminInviteService = {
   create: async (payload) => {
     const token = localStorage.getItem(STORAGE_KEYS.token)

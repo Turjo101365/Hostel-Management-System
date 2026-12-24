@@ -45,6 +45,7 @@ const Footer = ({ variant = 'public' }) => {
         { label: 'Dashboard', to: '/admin' },
         { label: 'Students', to: '/admin/students' },
         { label: 'Bookings', to: '/admin/bookings' },
+        { label: 'Room Changes', to: '/admin/room-changes' },
         { label: 'Rooms', to: '/admin/rooms' },
         { label: 'Profile', to: '/admin/profile' },
       ]

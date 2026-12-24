@@ -10,6 +10,7 @@ const pageTitles = {
   '/admin/rooms': 'Rooms',
   '/admin/blocks': 'Hostel Blocks',
   '/admin/bookings': 'Bookings',
+  '/admin/room-changes': 'Room Changes',
   '/admin/payments': 'Payments',
   '/admin/fees': 'Fee Structure',
   '/admin/mess': 'Mess Menu',
