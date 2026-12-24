@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
-const { buildResetResponse, createAttemptLimiter, generateResetCode, hashesMatch } = require("./src/utils/security");
+const { buildResetResponse, generateResetCode, hashesMatch } = require("./src/utils/security");
 const {
   normalizeString,
   normalizeNullableString,
@@ -73,12 +73,11 @@ const {
   authenticateToken,
   authorizeRoles,
 } = require("./src/middleware/auth");
+const { RESET_CODE_TTL_MINUTES, resetAttempts, hashResetCode } = require("./src/config/resetCodes");
 
 const app = express();
 
 const PORT = Number(process.env.PORT || 5000);
-const RESET_CODE_TTL_MINUTES = Number(process.env.RESET_CODE_TTL_MINUTES || 15);
-const resetAttempts = createAttemptLimiter({ max: 5, windowMs: RESET_CODE_TTL_MINUTES * 60 * 1000 });
 app.use(
   cors({
     origin(origin, callback) {
@@ -98,9 +97,6 @@ app.use(
   })
 );
 app.use(express.json());
-
-const hashResetCode = (code) =>
-  crypto.createHash("sha256").update(code).digest("hex");
 
 const registerUser = async (req, res) => {
   const email = String(req.body.email || "").trim().toLowerCase();
