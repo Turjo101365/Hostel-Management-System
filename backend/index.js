@@ -41,6 +41,7 @@ const {
   buildPublicRoomSeedRows,
 } = require("./src/data/publicRooms");
 const { missingDatabaseConfigMessage, hasDatabaseConfig, getPool } = require("./src/database/pool");
+const { executeQuery, queryRows, queryOne, getNextId } = require("./src/database/query");
 
 const app = express();
 
@@ -800,26 +801,6 @@ const ensurePublicRoomShowcaseTable = async () => {
   publicRoomShowcaseEnsured = true;
 };
 
-const requestWithInputs = (pool, applyInputs) => {
-  const request = pool.request();
-  return applyInputs ? applyInputs(request) : request;
-};
-
-const executeQuery = async (query, applyInputs) => {
-  const pool = await getPool();
-  return requestWithInputs(pool, applyInputs).query(query);
-};
-
-const queryRows = async (query, applyInputs) => {
-  const result = await executeQuery(query, applyInputs);
-  return result.recordset;
-};
-
-const queryOne = async (query, applyInputs) => {
-  const rows = await queryRows(query, applyInputs);
-  return rows[0] || null;
-};
-
 const ensureFixedSuperAdminAccount = async () => {
   await ensureUserColumns();
 
@@ -872,14 +853,6 @@ const ensureFixedSuperAdminAccount = async () => {
       return request;
     }
   );
-};
-
-const getNextId = async (tableName, columnName) => {
-  const row = await queryOne(
-    `SELECT ISNULL(MAX(${columnName}), 0) + 1 AS next_id FROM ${tableName}`
-  );
-
-  return Number(row?.next_id || 1);
 };
 
 const studentSelectQuery = `
