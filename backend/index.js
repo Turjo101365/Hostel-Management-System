@@ -24,7 +24,6 @@ const { missingDatabaseConfigMessage, hasDatabaseConfig, getPool } = require("./
 const { executeQuery, queryRows, queryOne, getNextId } = require("./src/database/query");
 const {
   STUDENT_TABLE,
-  studentSelectQuery,
   publicRoomShowcaseSelectQuery,
   studentRoomBookingSelectQuery,
   paymentSelectQuery,
@@ -32,7 +31,6 @@ const {
   bookingSelectQuery,
 } = require("./src/database/selects");
 const {
-  getStudentById,
   getRoomById,
   getPublicRoomById,
   getPaymentById,
@@ -48,7 +46,7 @@ const { getRoomAvailability, getPreferredAvailableRoomForCategory, syncRoomOccup
 const { ensureDefaultRoomInventory } = require("./src/services/roomInventory");
 const { refreshPublicRoomAvailability, startPublicRoomAvailabilityRefreshLoop } = require("./src/services/publicRoomRefresh");
 const { replaceMessMealsForDay } = require("./src/services/messMenu");
-const { getDisplayName, getAdminRole, validateEmail, validatePhoneNumber } = require("./src/utils/people");
+const { getDisplayName, getAdminRole } = require("./src/utils/people");
 const { authenticateToken, authorizeRoles } = require("./src/middleware/auth");
 const {
   registerUser,
@@ -71,6 +69,7 @@ const {
 const { getStudentDashboard } = require("./src/handlers/studentDashboard");
 const registerRoomRoutes = require("./src/api/rooms");
 const registerBlockRoutes = require("./src/api/blocks");
+const registerStudentRoutes = require("./src/api/students");
 
 const app = express();
 
@@ -408,233 +407,7 @@ protectedRouter.delete(
   })
 );
 
-protectedRouter.get(
-  "/students",
-  asyncHandler(async (req, res) => {
-    const rows = await queryRows(`${studentSelectQuery} ORDER BY s.Student_id`);
-
-    res.json(rows);
-  })
-);
-
-protectedRouter.post(
-  "/students",
-  asyncHandler(async (req, res) => {
-    const name = normalizeString(req.body.name);
-    const email = normalizeNullableString(req.body.email)?.toLowerCase() || null;
-    const phoneNumber = normalizeNullableString(req.body.phone_number ?? req.body.phoneNumber);
-    const roomId = parsePositiveInt(req.body.room_id);
-    const guardianContact = normalizeNullableString(req.body.guardian_contact);
-
-    if (!name) {
-      res.status(400).json({ message: "Student name is required." });
-      return;
-    }
-
-    if (!roomId) {
-      res.status(400).json({ message: "Please choose a valid room." });
-      return;
-    }
-
-    if (email && !validateEmail(email)) {
-      res.status(400).json({ message: "Please enter a valid email address." });
-      return;
-    }
-
-    if (phoneNumber && !validatePhoneNumber(phoneNumber)) {
-      res.status(400).json({ message: "Please enter a valid phone number." });
-      return;
-    }
-
-    const roomAvailability = await getRoomAvailability(roomId);
-
-    if (!roomAvailability) {
-      res.status(400).json({ message: "The selected room does not exist." });
-      return;
-    }
-
-    if (Number(roomAvailability.current_occupancy || 0) >= Number(roomAvailability.capacity || 0)) {
-      res.status(400).json({ message: "The selected room is already full." });
-      return;
-    }
-
-    if (email) {
-      const existingEmail = await queryOne(
-        `SELECT Student_id AS student_id FROM ${STUDENT_TABLE} WHERE LOWER(Email) = @email`,
-        (request) => request.input("email", sql.NVarChar(100), email)
-      );
-
-      if (existingEmail) {
-        res.status(409).json({ message: "Another student already uses this email address." });
-        return;
-      }
-    }
-
-    const studentId = await getNextId(STUDENT_TABLE, "Student_id");
-
-    await executeQuery(
-      `
-        INSERT INTO ${STUDENT_TABLE} (Student_id, Name, Email, PhoneNumber, Room_id, Guardian_Contact)
-        VALUES (@studentId, @name, @email, @phoneNumber, @roomId, @guardianContact)
-      `,
-      (request) =>
-        request
-          .input("studentId", sql.Int, studentId)
-          .input("name", sql.NVarChar(100), name)
-          .input("email", sql.NVarChar(100), email)
-          .input("phoneNumber", sql.NVarChar(30), phoneNumber)
-          .input("roomId", sql.Int, roomId)
-          .input("guardianContact", sql.NVarChar(20), guardianContact)
-    );
-
-    await reseedRoommatesForStudent(studentId, roomId);
-    await syncRoomOccupancy([roomId]);
-
-    const student = await getStudentById(studentId);
-    res.status(201).json(student);
-  })
-);
-
-protectedRouter.put(
-  "/students/:id",
-  asyncHandler(async (req, res) => {
-    const studentId = parsePositiveInt(req.params.id);
-    const name = normalizeString(req.body.name);
-    const email = normalizeNullableString(req.body.email)?.toLowerCase() || null;
-    const phoneNumber = normalizeNullableString(req.body.phone_number ?? req.body.phoneNumber);
-    const roomId = parsePositiveInt(req.body.room_id);
-    const guardianContact = normalizeNullableString(req.body.guardian_contact);
-
-    if (!studentId) {
-      res.status(400).json({ message: "A valid student ID is required." });
-      return;
-    }
-
-    if (!name) {
-      res.status(400).json({ message: "Student name is required." });
-      return;
-    }
-
-    if (!roomId) {
-      res.status(400).json({ message: "Please choose a valid room." });
-      return;
-    }
-
-    if (email && !validateEmail(email)) {
-      res.status(400).json({ message: "Please enter a valid email address." });
-      return;
-    }
-
-    if (phoneNumber && !validatePhoneNumber(phoneNumber)) {
-      res.status(400).json({ message: "Please enter a valid phone number." });
-      return;
-    }
-
-    const existingStudent = await queryOne(
-      `SELECT Student_id AS student_id, Room_id AS room_id FROM ${STUDENT_TABLE} WHERE Student_id = @studentId`,
-      (request) => request.input("studentId", sql.Int, studentId)
-    );
-
-    if (!existingStudent) {
-      res.status(404).json({ message: "Student not found." });
-      return;
-    }
-
-    const roomAvailability = await getRoomAvailability(roomId, studentId);
-
-    if (!roomAvailability) {
-      res.status(400).json({ message: "The selected room does not exist." });
-      return;
-    }
-
-    if (Number(roomAvailability.current_occupancy || 0) >= Number(roomAvailability.capacity || 0)) {
-      res.status(400).json({ message: "The selected room is already full." });
-      return;
-    }
-
-    if (email) {
-      const emailOwner = await queryOne(
-        `
-          SELECT Student_id AS student_id
-          FROM ${STUDENT_TABLE}
-          WHERE LOWER(Email) = @email
-            AND Student_id <> @studentId
-        `,
-        (request) =>
-          request
-            .input("email", sql.NVarChar(100), email)
-            .input("studentId", sql.Int, studentId)
-      );
-
-      if (emailOwner) {
-        res.status(409).json({ message: "Another student already uses this email address." });
-        return;
-      }
-    }
-
-    await executeQuery(
-      `
-        UPDATE ${STUDENT_TABLE}
-        SET Name = @name,
-            Email = @email,
-            PhoneNumber = @phoneNumber,
-            Room_id = @roomId,
-            Guardian_Contact = @guardianContact
-        WHERE Student_id = @studentId
-      `,
-      (request) =>
-        request
-          .input("studentId", sql.Int, studentId)
-          .input("name", sql.NVarChar(100), name)
-          .input("email", sql.NVarChar(100), email)
-          .input("phoneNumber", sql.NVarChar(30), phoneNumber)
-          .input("roomId", sql.Int, roomId)
-          .input("guardianContact", sql.NVarChar(20), guardianContact)
-    );
-
-    await reseedRoommatesForStudent(studentId, roomId);
-    await syncRoomOccupancy([existingStudent.room_id, roomId]);
-
-    const student = await getStudentById(studentId);
-    res.json(student);
-  })
-);
-
-protectedRouter.delete(
-  "/students/:id",
-  asyncHandler(async (req, res) => {
-    const studentId = parsePositiveInt(req.params.id);
-
-    if (!studentId) {
-      res.status(400).json({ message: "A valid student ID is required." });
-      return;
-    }
-
-    const existingStudent = await queryOne(
-      `SELECT Student_id AS student_id, Room_id AS room_id FROM ${STUDENT_TABLE} WHERE Student_id = @studentId`,
-      (request) => request.input("studentId", sql.Int, studentId)
-    );
-
-    if (!existingStudent) {
-      res.status(404).json({ message: "Student not found." });
-      return;
-    }
-
-    await executeQuery(
-      `
-        DELETE FROM Student_Roommate_Profile WHERE Student_id = @studentId;
-        DELETE FROM Student_Room_Booking WHERE Student_id = @studentId;
-        DELETE FROM Payment WHERE Student_id = @studentId;
-        DELETE FROM ${STUDENT_TABLE} WHERE Student_id = @studentId;
-      `,
-      (request) => request.input("studentId", sql.Int, studentId)
-    );
-
-    await syncRoomOccupancy([existingStudent.room_id]);
-
-    res.json({ message: "Student deleted successfully." });
-  })
-);
+registerStudentRoutes(protectedRouter);
 
 registerRoomRoutes(protectedRouter);
 
