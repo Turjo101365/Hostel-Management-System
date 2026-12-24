@@ -54,6 +54,7 @@ describe("a database made from the older HostelDB.sql", options, () => {
     hostel = await startHostel({
       prepare: (query) =>
         query(`
+          DROP TABLE dbo.Room_Change_Request;
           DROP TABLE dbo.Payment;
           CREATE TABLE dbo.Payment (
             Payment_id INT IDENTITY(1,1) NOT NULL,
@@ -80,6 +81,12 @@ describe("a database made from the older HostelDB.sql", options, () => {
     });
   });
   after(() => hostel?.stop());
+
+  it("gets the room change table", async () => {
+    const reply = await hostel.get("/api/room-changes", hostel.adminToken);
+    assert.equal(reply.status, 200, reply.body.message);
+    assert.deepEqual(reply.body.requests, []);
+  });
 
   it("keeps its payments, with Verified read as Approved", async () => {
     const payments = await hostel.get("/api/payments", hostel.adminToken);
