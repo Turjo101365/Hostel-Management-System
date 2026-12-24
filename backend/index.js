@@ -66,6 +66,14 @@ const { getRoomAvailability, getStudentCountForRoom, getPreferredAvailableRoomFo
 const { ensureDefaultRoomInventory } = require("./src/services/roomInventory");
 const { refreshPublicRoomAvailability, startPublicRoomAvailabilityRefreshLoop } = require("./src/services/publicRoomRefresh");
 const { replaceMessMealsForDay } = require("./src/services/messMenu");
+const {
+  getDisplayName,
+  getUserName,
+  getStudentName,
+  getAdminRole,
+  validateEmail,
+  validatePhoneNumber,
+} = require("./src/utils/people");
 
 const app = express();
 
@@ -92,24 +100,6 @@ app.use(
   })
 );
 app.use(express.json());
-
-const getDisplayName = (email) =>
-  email
-    .split("@")[0]
-    .replace(/[._-]+/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-
-const getUserName = (user) => normalizeString(user.fullName) || getDisplayName(user.email);
-const getStudentName = (student) => normalizeString(student.Name || student.name);
-const getAdminRole = (user) => {
-  const normalizedEmail = normalizeString(user.email).toLowerCase();
-  if (normalizedEmail === FIXED_SUPER_ADMIN_EMAIL) {
-    return "SuperAdmin";
-  }
-
-  const role = normalizeString(user.Role ?? user.role);
-  return role === "SuperAdmin" ? "SuperAdmin" : "Admin";
-};
 
 const hashResetCode = (code) =>
   crypto.createHash("sha256").update(code).digest("hex");
@@ -362,9 +352,6 @@ const authorizeRoles =
 
     next();
   };
-
-const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-const validatePhoneNumber = (phoneNumber) => /^\+?[\d\s()-]{7,20}$/.test(phoneNumber);
 
 const registerUser = async (req, res) => {
   const email = String(req.body.email || "").trim().toLowerCase();
