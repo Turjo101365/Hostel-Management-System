@@ -27,7 +27,6 @@ const { CLIENT_ORIGINS, LOCAL_ORIGIN_REGEX } = require("./src/config/cors");
 const {
   DAY_ORDER,
   DAY_ORDER_CASE,
-  MESS_MEAL_TYPES,
   BOOKING_REQUEST_STATUSES,
   PAYMENT_VERIFICATION_STATUSES,
   normalizeApprovalStatus,
@@ -66,6 +65,7 @@ const { reseedRoommatesForStudent } = require("./src/services/roommates");
 const { getRoomAvailability, getStudentCountForRoom, getPreferredAvailableRoomForCategory, syncRoomOccupancy } = require("./src/services/roomAvailability");
 const { ensureDefaultRoomInventory } = require("./src/services/roomInventory");
 const { refreshPublicRoomAvailability, startPublicRoomAvailabilityRefreshLoop } = require("./src/services/publicRoomRefresh");
+const { replaceMessMealsForDay } = require("./src/services/messMenu");
 
 const app = express();
 
@@ -92,38 +92,6 @@ app.use(
   })
 );
 app.use(express.json());
-
-const replaceMessMealsForDay = async (day, meals) => {
-  await executeQuery(
-    "DELETE FROM Mess_Menu WHERE [Day] = @day",
-    (request) => request.input("day", sql.NVarChar(20), day)
-  );
-
-  let nextMenuId = await getNextId("Mess_Menu", "Menu_Id");
-
-  for (const mealType of MESS_MEAL_TYPES) {
-    const items = normalizeNullableString(meals[mealType.toLowerCase()]);
-
-    if (!items) {
-      continue;
-    }
-
-    await executeQuery(
-      `
-        INSERT INTO Mess_Menu (Menu_Id, [Day], Meal_type, Items)
-        VALUES (@menuId, @day, @mealType, @items)
-      `,
-      (request) =>
-        request
-          .input("menuId", sql.Int, nextMenuId)
-          .input("day", sql.NVarChar(20), day)
-          .input("mealType", sql.NVarChar(20), mealType)
-          .input("items", sql.NVarChar(255), items)
-    );
-
-    nextMenuId += 1;
-  }
-};
 
 const getDisplayName = (email) =>
   email
